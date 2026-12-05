@@ -2252,7 +2252,15 @@
         { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "BM", time: "01:30", cordTime: "00:53", nantTime: "02:16", coeff: 91 },
         { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "PM", time: "06:03", cordTime: "05:43", nantTime: "06:29", coeff: 92 },
         { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "BM", time: "13:38", cordTime: "13:01", nantTime: "14:24", coeff: 92 },
-        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "PM", time: "18:13", cordTime: "17:53", nantTime: "18:39", coeff: 93 }
+        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "PM", time: "18:13", cordTime: "17:53", nantTime: "18:39", coeff: 93 },
+        { dateStr: "2026-12-11", dayShort: "Ven 11/12", type: "BM", time: "02:11", cordTime: "01:34", nantTime: "02:57", coeff: 93 },
+        { dateStr: "2026-12-11", dayShort: "Ven 11/12", type: "PM", time: "06:43", cordTime: "06:23", nantTime: "07:09", coeff: 92 },
+        { dateStr: "2026-12-11", dayShort: "Ven 11/12", type: "BM", time: "14:16", cordTime: "13:39", nantTime: "15:02", coeff: 92 },
+        { dateStr: "2026-12-11", dayShort: "Ven 11/12", type: "PM", time: "18:54", cordTime: "18:34", nantTime: "19:20", coeff: 90 },
+        { dateStr: "2026-12-12", dayShort: "Sam 12/12", type: "BM", time: "02:51", cordTime: "02:14", nantTime: "03:37", coeff: 90 },
+        { dateStr: "2026-12-12", dayShort: "Sam 12/12", type: "PM", time: "07:22", cordTime: "07:02", nantTime: "07:48", coeff: 88 },
+        { dateStr: "2026-12-12", dayShort: "Sam 12/12", type: "BM", time: "14:54", cordTime: "14:17", nantTime: "15:40", coeff: 88 },
+        { dateStr: "2026-12-12", dayShort: "Sam 12/12", type: "PM", time: "19:34", cordTime: "19:14", nantTime: "20:00", coeff: 85 }
       ];
 
       function deriveNeighborStationTimes(pellerinTimeStr, tideType) {
@@ -2273,9 +2281,32 @@
       }
 
       /* ------------------------------------------------------------------------
-         4C. RÉCUPÉRATION EN DIRECT DEPUIS NANTES.PORT.FR & PARSING HTML
+         4C. RÉCUPÉRATION EN DIRECT : DÉBIT (HUB'EAU) & MARÉES (NANTES.PORT.FR)
          ------------------------------------------------------------------------ */
       const TARGET_PORT_URL = "https://www.nantes.port.fr/fr/le-port-en-direct/horaires-des-marees";
+      // API officielle Hub'Eau (Eaufrance) — Station Loire à Montjean-sur-Loire (M530001010), ouverte CORS
+      const HUBEAU_LOIRE_FLOW_URL =
+        "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=M530001010&grandeur_hydro=Q&size=1&sort=desc";
+
+      async function fetchOfficialLoireFlow() {
+        try {
+          const res = await fetchWithTimeout(HUBEAU_LOIRE_FLOW_URL, 5500);
+          const json = await res.json();
+          if (json && Array.isArray(json.data) && json.data.length > 0) {
+            const obs = json.data[0];
+            // resultat_obs est exprimé en L/s dans Hub'Eau -> division par 1000 pour m³/s
+            if (typeof obs.resultat_obs === "number" && obs.resultat_obs > 0) {
+              return {
+                flowM3s: obs.resultat_obs / 1000,
+                source: "Hub'Eau (Montjean-sur-Loire)"
+              };
+            }
+          }
+        } catch (err) {
+          // Repli silencieux sur le débit de la page du port ou valeur par défaut
+        }
+        return null;
+      }
 
       const MONTHS_FR = {
         "janvier": 0, "janv": 0,
@@ -2364,6 +2395,8 @@
 
         for (const table of tables) {
           let currentDateInfo = null;
+          let activeTideType = null;
+          let activeCoeff = null;
 
           const headerCells = Array.from(table.querySelectorAll("thead th, tr:first-child th, tr:first-child td"));
           const portNames = headerCells.map(c => c.textContent.trim().toLowerCase());
@@ -2374,7 +2407,7 @@
           const rows = Array.from(table.querySelectorAll("tbody tr, tr"));
           for (const row of rows) {
             const cells = Array.from(row.querySelectorAll("td"));
-            if (cells.length < 5) continue;
+            if (cells.length < 3) continue;
 
             const cellTexts = cells.map(c => c.textContent.replace(/\s+/g, " ").trim());
 
@@ -2390,17 +2423,25 @@
               if (/^(PM|BM)$/i.test(cellTexts[i])) {
                 tideType = cellTexts[i].toUpperCase();
                 typeCellIndex = i;
+                activeTideType = tideType;
                 break;
               }
+            }
+            if (!tideType && activeTideType && cellTexts.some(t => /\d{1,2}\s*[h:]\s*\d{2}/i.test(t))) {
+              tideType = activeTideType;
             }
             if (!tideType) continue;
 
             let coeffVal = null;
-            const coeffCandidateIdx = typeCellIndex + 1;
+            const coeffCandidateIdx = typeCellIndex >= 0 ? typeCellIndex + 1 : 0;
             if (cellTexts[coeffCandidateIdx] && /^\d{2,3}$/.test(cellTexts[coeffCandidateIdx])) {
               const parsedC = Number(cellTexts[coeffCandidateIdx]);
-              if (parsedC >= 20 && parsedC <= 120) coeffVal = parsedC;
+              if (parsedC >= 20 && parsedC <= 120) {
+                coeffVal = parsedC;
+                activeCoeff = parsedC;
+              }
             }
+            if (coeffVal === null) coeffVal = activeCoeff;
 
             const extractPortTime = (colIdx, fallbackOffsetFromType) => {
               let extracted = null;
@@ -2411,7 +2452,7 @@
                   extracted = normalizeTimeCell(cellTexts[targetIdx]);
                 }
               }
-              if (!extracted) {
+              if (!extracted && typeCellIndex >= 0) {
                 const fallbackIdx = typeCellIndex + 1 + fallbackOffsetFromType;
                 extracted = normalizeTimeCell(cellTexts[fallbackIdx]);
               }
@@ -2423,16 +2464,21 @@
             const nantTime = extractPortTime(nantIdx, 5);
 
             if (pellerinTime) {
-              const derived = deriveNeighborStationTimes(pellerinTime, tideType);
-              rawEvents.push({
-                dateStr: currentDateInfo.dateStr,
-                dayShort: currentDateInfo.dayShort,
-                type: tideType,
-                time: pellerinTime,
-                cordTime: cordTime || derived.cordTime,
-                nantTime: nantTime || derived.nantTime,
-                coeff: coeffVal
-              });
+              const alreadyExists = rawEvents.some(
+                e => e.dateStr === currentDateInfo.dateStr && e.type === tideType && e.time === pellerinTime
+              );
+              if (!alreadyExists) {
+                const derived = deriveNeighborStationTimes(pellerinTime, tideType);
+                rawEvents.push({
+                  dateStr: currentDateInfo.dateStr,
+                  dayShort: currentDateInfo.dayShort,
+                  type: tideType,
+                  time: pellerinTime,
+                  cordTime: cordTime || derived.cordTime,
+                  nantTime: nantTime || derived.nantTime,
+                  coeff: coeffVal
+                });
+              }
             }
           }
           if (rawEvents.length > 0) break;
@@ -2472,125 +2518,39 @@
 
       async function fetchLiveNantesPortData() {
         const encodedUrl = encodeURIComponent(TARGET_PORT_URL);
-        const candidates = [
-          {
-            name: "direct",
-            run: async () => {
-              const res = await fetchWithTimeout(TARGET_PORT_URL, 4500);
-              return await res.text();
-            }
-          },
-          {
-            name: "allorigins",
-            run: async () => {
-              const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodedUrl}`, 7000);
-              const json = await res.json();
-              if (!json || !json.contents) throw new Error("Empty allorigins payload");
-              return json.contents;
-            }
-          },
-          {
-            name: "corsproxy",
-            run: async () => {
-              const res = await fetchWithTimeout(`https://corsproxy.io/?${encodedUrl}`, 7000);
-              return await res.text();
-            }
-          }
+        // Lancement en parallèle des relais CORS pour obtenir la réponse la plus rapide
+        const proxyUrls = [
+          { name: "allorigins-raw", url: `https://api.allorigins.win/raw?url=${encodedUrl}`, isJson: false },
+          { name: "corsproxy", url: `https://corsproxy.io/?${encodedUrl}`, isJson: false },
+          { name: "codetabs", url: `https://api.codetabs.com/v1/proxy?quest=${encodedUrl}`, isJson: false },
+          { name: "allorigins-json", url: `https://api.allorigins.win/get?url=${encodedUrl}`, isJson: true }
         ];
 
-        for (const source of candidates) {
-          try {
-            const html = await source.run();
-            const parsed = parseNantesPortHtml(html);
-            if (parsed.events.length >= 4 || parsed.flow !== null) {
-              return {
-                success: true,
-                sourceName: source.name,
-                flow: parsed.flow,
-                events: parsed.events
-              };
-            }
-          } catch (err) {
-            // Essai du relais suivant
+        const attemptFetch = async (candidate) => {
+          const res = await fetchWithTimeout(candidate.url, 7000);
+          let html = "";
+          if (candidate.isJson) {
+            const json = await res.json();
+            html = json && json.contents ? json.contents : "";
+          } else {
+            html = await res.text();
           }
-        }
-        return { success: false };
-      }
-
-      /* ------------------------------------------------------------------------
-         4D. RÉCUPÉRATION EN DIRECT MÉTÉO (VENT & PRESSION) — OPEN-METEO LE PELLERIN
-         ------------------------------------------------------------------------ */
-      const OPEN_METEO_PELLERIN_URL =
-        "https://api.open-meteo.com/v1/forecast?latitude=47.20&longitude=-1.75&current=pressure_msl,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh";
-
-      function degreesToCardinal16(deg) {
-        const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
-        const idx = Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
-        return dirs[idx];
-      }
-
-      function computeAutoWeatherOffsets(tideType, weather) {
-        const rad = (weather.windDeg * Math.PI) / 180;
-        const westToEastPush = -Math.sin(rad);
-        const windSpeedFactor = clamp(weather.windKmh / 45, 0, 1.5);
-
-        const rawWindDelta = westToEastPush * windSpeedFactor * (tideType === "PM" ? 9 : -6);
-        const pressureAnomaly = 1013 - weather.pressureHpa;
-        const rawPressDelta = clamp((pressureAnomaly / 20) * 4, -6, 6);
-
-        return {
-          windDelta: Math.round(rawWindDelta),
-          pressDelta: Math.round(rawPressDelta)
+          const parsed = parseNantesPortHtml(html);
+          if (parsed.events.length >= 4 || parsed.flow !== null) {
+            return {
+              success: true,
+              sourceName: candidate.name,
+              flow: parsed.flow,
+              events: parsed.events
+            };
+          }
+          throw new Error("Données port incomplètes");
         };
-      }
-
-      async function fetchLiveWeatherData() {
-        const weatherPill = document.getElementById("weather-sync-pill");
-        const weatherStatusText = document.getElementById("weather-status-text");
-        const sourceCaptionEl = document.getElementById("meteo-source-caption");
-
-        weatherPill.className = "sync-pill loading";
-        weatherStatusText.textContent = "Météo Open-Meteo...";
 
         try {
-          const response = await fetchWithTimeout(OPEN_METEO_PELLERIN_URL, 6000);
-          const data = await response.json();
-
-          if (data && data.current && typeof data.current.pressure_msl === "number") {
-            const wKmh = data.current.wind_speed_10m;
-            const wDeg = data.current.wind_direction_10m;
-            const pHpa = data.current.pressure_msl;
-
-            state.liveWeather = {
-              windKmh: wKmh,
-              windKnots: wKmh / 1.852,
-              windDeg: wDeg,
-              windCardinal: degreesToCardinal16(wDeg),
-              pressureHpa: pHpa,
-              isLive: true,
-              sourceLabel: "Open-Meteo en direct • Le Pellerin (47.20°N, -1.75°O)"
-            };
-
-            weatherPill.className = "sync-pill live";
-            weatherStatusText.textContent = `Météo : ${Math.round(pHpa)} hPa • ${state.liveWeather.windCardinal} ${Math.round(wKmh)} km/h`;
-            sourceCaptionEl.textContent = state.liveWeather.sourceLabel;
-            return;
-          }
-          throw new Error("Format Open-Meteo incomplet");
+          return await Promise.any(proxyUrls.map(attemptFetch));
         } catch (err) {
-          state.liveWeather = {
-            windKmh: 9,
-            windKnots: 9 / 1.852,
-            windDeg: 65,
-            windCardinal: "ENE",
-            pressureHpa: 1035,
-            isLive: false,
-            sourceLabel: "Repli station Infoclimat MF44120002 (1035 hPa, vent faible)"
-          };
-
-          weatherPill.className = "sync-pill fallback";
-          weatherStatusText.textContent = "Météo : 1035 hPa • ENE 9 km/h (repli)";
-          sourceCaptionEl.textContent = state.liveWeather.sourceLabel;
+          return { success: false };
         }
       }
 
@@ -2686,29 +2646,37 @@
         clockEl.textContent = `${String(now.getHours()).padStart(2, "0")}h${String(now.getMinutes()).padStart(2, "0")}`;
 
         syncPill.className = "sync-pill loading";
-        syncText.textContent = "Récupération nantes.port.fr...";
+        syncText.textContent = "Récupération marées & débit...";
         btnSync.classList.add("spinning");
 
-        const result = await fetchLiveNantesPortData();
+        const [result, hubeauResult] = await Promise.all([
+          fetchLiveNantesPortData(),
+          fetchOfficialLoireFlow()
+        ]);
         btnSync.classList.remove("spinning");
 
         let eventsPool = [];
         let flowValue = 565.4;
 
+        if (hubeauResult && hubeauResult.flowM3s) {
+          flowValue = hubeauResult.flowM3s;
+        } else if (result.success && result.flow !== null && !isNaN(result.flow)) {
+          flowValue = result.flow;
+        }
+
         if (result.success && result.events && result.events.length > 0) {
           state.isLiveSource = true;
           eventsPool = result.events;
-          if (result.flow !== null && !isNaN(result.flow)) {
-            flowValue = result.flow;
-          }
           syncPill.className = "sync-pill live";
           syncText.textContent = "En direct • nantes.port.fr";
+        } else if (hubeauResult && hubeauResult.flowM3s) {
+          state.isLiveSource = false;
+          eventsPool = FALLBACK_SCHEDULE_DEC_2026;
+          syncPill.className = "sync-pill live";
+          syncText.textContent = "SHOM (officiel) • Débit Hub'Eau en direct";
         } else {
           state.isLiveSource = false;
           eventsPool = FALLBACK_SCHEDULE_DEC_2026;
-          if (result.success && result.flow !== null && !isNaN(result.flow)) {
-            flowValue = result.flow;
-          }
           syncPill.className = "sync-pill fallback";
           syncText.textContent = "Horaires SHOM intégrés (hors-ligne)";
         }
@@ -2743,6 +2711,79 @@
 
         flowLabelEl.textContent = `${flowValue.toFixed(1).replace(".", ",")} m³/s`;
         selectEventByIndex(nextIdx, true);
+      }
+
+      /* ------------------------------------------------------------------------
+         4D. RÉCUPÉRATION MÉTÉO EN DIRECT (OPEN-METEO — LE PELLERIN)
+         ------------------------------------------------------------------------ */
+      function degreesToCardinal16(deg) {
+        const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+        const idx = Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
+        return dirs[idx];
+      }
+
+      function computeAutoWeatherOffsets(tideType, weather) {
+        const pressDiff = 1013 - (weather.pressureHpa || 1013);
+        const pressDelta = clamp(Math.round(pressDiff / 5), -5, 5);
+
+        const rad = ((weather.windDeg || 0) * Math.PI) / 180;
+        const westComponent = -Math.sin(rad);
+        const windKmh = weather.windKmh || 0;
+        const effectiveKmh = Math.max(0, windKmh - 12);
+        const rawWindPush = westComponent * (effectiveKmh / 4.5);
+
+        let windDelta = 0;
+        if (tideType === "PM") {
+          windDelta = clamp(Math.round(rawWindPush), -12, 12);
+        } else {
+          windDelta = clamp(Math.round(-rawWindPush * 0.65), -8, 8);
+        }
+
+        return { windDelta, pressDelta };
+      }
+
+      async function fetchLiveWeatherData() {
+        const weatherPill = document.getElementById("weather-sync-pill");
+        const weatherText = document.getElementById("weather-status-text");
+        const captionEl = document.getElementById("meteo-source-caption");
+
+        weatherPill.className = "sync-pill loading";
+        weatherText.textContent = "Météo Open-Meteo...";
+
+        const openMeteoUrl =
+          "https://api.open-meteo.com/v1/forecast?latitude=47.20&longitude=-1.75&current=pressure_msl,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=Europe%2FParis";
+
+        try {
+          const res = await fetchWithTimeout(openMeteoUrl, 6000);
+          const data = await res.json();
+          if (data && data.current) {
+            const wKmh = Number(data.current.wind_speed_10m) || 0;
+            const wDeg = Number(data.current.wind_direction_10m) || 0;
+            const pHpa = Number(data.current.pressure_msl) || 1013;
+            const cardinal = degreesToCardinal16(wDeg);
+
+            state.liveWeather = {
+              windKmh: wKmh,
+              windKnots: wKmh / 1.852,
+              windDeg: wDeg,
+              windCardinal: cardinal,
+              pressureHpa: pHpa,
+              isLive: true,
+              sourceLabel: "Open-Meteo en direct • Le Pellerin (47.20°N, -1.75°O)"
+            };
+
+            weatherPill.className = "sync-pill live";
+            weatherText.textContent = `Météo : ${Math.round(pHpa)} hPa • ${cardinal} ${Math.round(wKmh)} km/h`;
+            captionEl.textContent = state.liveWeather.sourceLabel;
+            return;
+          }
+          throw new Error("Réponse météo incomplète");
+        } catch (err) {
+          state.liveWeather.isLive = false;
+          weatherPill.className = "sync-pill fallback";
+          weatherText.textContent = `Météo locale : ${state.liveWeather.pressureHpa} hPa • ${state.liveWeather.windCardinal} ${state.liveWeather.windKmh} km/h`;
+          captionEl.textContent = state.liveWeather.sourceLabel;
+        }
       }
 
       async function synchronizeAllData() {
