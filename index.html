@@ -1551,7 +1551,7 @@
 
       <div class="widget-footer">
         <span class="widget-flow-tag" id="w-flow-info">Loire : -- m³/s</span>
-        <a href="?" target="_blank" rel="noopener noreferrer" class="widget-detail-link" id="w-detail-link">
+        <a href="https://ctisseau-boop.github.io/renverse-loire/" target="_blank" rel="noopener noreferrer" class="widget-detail-link" id="w-detail-link">
           Voir le détail complet
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -2048,18 +2048,12 @@
       const urlParams = new URLSearchParams(window.location.search);
       const isWidgetMode = urlParams.get("widget") === "1";
       const customDetailUrl = urlParams.get("detail");
+      const DEFAULT_GITHUB_DETAIL_URL = "https://ctisseau-boop.github.io/renverse-loire/";
 
       if (isWidgetMode) {
         document.body.classList.add("is-widget");
         const detailLinkEl = document.getElementById("w-detail-link");
-        if (customDetailUrl) {
-          detailLinkEl.href = customDetailUrl;
-        } else {
-          const fullUrl = new URL(window.location.href);
-          fullUrl.searchParams.delete("widget");
-          fullUrl.searchParams.delete("detail");
-          detailLinkEl.href = fullUrl.toString();
-        }
+        detailLinkEl.href = customDetailUrl || DEFAULT_GITHUB_DETAIL_URL;
       }
 
       /* ------------------------------------------------------------------------
