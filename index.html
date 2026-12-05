@@ -1,0 +1,3295 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renverse de Courant — Le Pellerin (Estuaire de la Loire)</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & SYSTÈME DE DESIGN (PALETTE ESTUAIRE DE LA LOIRE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f3f6f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef3f7;
+      --bg-sand: #faf7f2;
+      --border-light: #dce5ec;
+      --border-focus: #1d6f8a;
+
+      --loire-deep: #0f2942;
+      --loire-mid: #1d6f8a;
+      --loire-teal: #0d9488;
+      --loire-light: #e0f2f1;
+      --loire-amber: #d97706;
+      --loire-amber-bg: #fef3c7;
+      --loire-red: #c2410c;
+      --loire-red-bg: #ffedd5;
+      --loire-green: #15803d;
+      --loire-green-bg: #dcfce7;
+
+      --text-main: #132a36;
+      --text-muted: #526b7a;
+      --text-inverse: #ffffff;
+
+      --shadow-sm: 0 2px 8px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 41, 66, 0.09);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       MODE WIDGET COMPACT (?widget=1) POUR INTÉGRATION SITE AVIRON
+       ========================================================================== */
+    body.is-widget {
+      background: transparent;
+      min-height: auto;
+      padding: 0;
+    }
+
+    body.is-widget header,
+    body.is-widget main,
+    body.is-widget footer {
+      display: none !important;
+    }
+
+    #widget-shell {
+      display: none;
+    }
+
+    body.is-widget #widget-shell {
+      display: block;
+      width: 100%;
+    }
+
+    .widget-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15, 41, 66, 0.08);
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    .widget-header {
+      background: linear-gradient(135deg, var(--loire-deep) 0%, #164e63 100%);
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .widget-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .widget-date {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .widget-body {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .widget-next-box {
+      background: linear-gradient(145deg, #f0f7fa 0%, #e4f1f5 100%);
+      border: 1px solid #c5dfe8;
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .widget-next-box.flood {
+      background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%);
+      border-color: #fdba74;
+    }
+
+    .widget-etale-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .widget-eyebrow {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--loire-mid);
+    }
+
+    .widget-etale-main {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+    }
+
+    .widget-etale-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .widget-renverse-col {
+      text-align: right;
+      background: #ffffff;
+      border: 1px solid rgba(29, 111, 138, 0.22);
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .widget-renverse-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--loire-amber);
+    }
+
+    .widget-renverse-time {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+      line-height: 1.15;
+    }
+
+    .widget-renverse-delta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .widget-second-tide {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.81rem;
+    }
+
+    .widget-second-tide strong {
+      color: var(--loire-deep);
+    }
+
+    .widget-neighbors {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .widget-neighbors span strong {
+      color: var(--text-main);
+    }
+
+    .widget-footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      padding: 0.55rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .widget-flow-tag {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .widget-detail-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--loire-mid);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .widget-detail-link:hover {
+      color: var(--loire-deep);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE MARITIME AVEC VAGUE SVG
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--loire-deep) 0%, #164e63 55%, var(--loire-mid) 100%);
+      color: var(--text-inverse);
+      padding: 2rem 1.25rem 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 0.9rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.65rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+
+    header p.subtitle {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 680px;
+    }
+
+    .header-wave {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       BANDEAU DE SYNCHRONISATION EN DIRECT (NANTES.PORT.FR)
+       ========================================================================== */
+    .live-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 1rem 1.35rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .live-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sync-status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .sync-pill.loading {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .sync-pill.live {
+      background: var(--loire-green-bg);
+      color: var(--loire-green);
+      border-color: #bbf7d0;
+    }
+
+    .sync-pill.fallback {
+      background: var(--loire-amber-bg);
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseAnim 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .sync-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .sync-meta strong {
+      color: var(--loire-deep);
+    }
+
+    .btn-sync {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-subtle);
+      color: var(--loire-deep);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-sync:hover {
+      border-color: var(--loire-mid);
+      background: #e3eff5;
+    }
+
+    .btn-sync.spinning svg {
+      animation: spinIcon 0.9s linear infinite;
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .surrounding-tides-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .surrounding-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .tide-event-chip {
+      appearance: none;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .tide-event-chip:hover {
+      border-color: var(--loire-mid);
+      background: #e6f2f6;
+    }
+
+    .tide-event-chip.active {
+      background: var(--loire-deep);
+      color: #ffffff;
+      border-color: var(--loire-deep);
+      box-shadow: 0 2px 8px rgba(15, 41, 66, 0.2);
+    }
+
+    .tide-event-chip .chip-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.1rem 0.38rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .tide-event-chip:not(.active) .chip-tag {
+      background: #ffffff;
+      color: var(--loire-mid);
+    }
+
+    .nearest-context-note {
+      font-size: 0.79rem;
+      color: var(--loire-teal);
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    @media (max-width: 720px) {
+      .nearest-context-note {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    /* ==========================================================================
+       GRILLE PRINCIPALE
+       ========================================================================== */
+    main {
+      max-width: 1020px;
+      width: 100%;
+      margin: -1.75rem auto 2.5rem;
+      padding: 0 1.25rem;
+      position: relative;
+      z-index: 3;
+      flex: 1;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--loire-deep);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       FORMULAIRE & CONTRÔLES UTILISATEUR
+       ========================================================================== */
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .label-hint {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Sélecteur Pleine Mer / Basse Mer */
+    .tide-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .tide-btn {
+      appearance: none;
+      border: 2px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .tide-btn:hover {
+      border-color: #b4c8d6;
+      background: #e6eef4;
+    }
+
+    .tide-btn.active {
+      border-color: var(--loire-mid);
+      background: #eaf5f8;
+      color: var(--loire-deep);
+      box-shadow: 0 3px 10px rgba(29, 111, 138, 0.14);
+    }
+
+    .tide-btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--loire-mid);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tide-btn.active .tide-btn-icon {
+      background: var(--loire-mid);
+      color: #ffffff;
+    }
+
+    .tide-btn-text strong {
+      display: block;
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+
+    .tide-btn-text span {
+      display: block;
+      font-size: 0.76rem;
+      opacity: 0.82;
+      margin-top: 0.15rem;
+    }
+
+    /* Champ Heure */
+    .time-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    input[type="time"] {
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--loire-deep);
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.9rem;
+      width: 145px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    input[type="time"]:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      background: #ffffff;
+    }
+
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.32rem 0.6rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--loire-mid);
+      color: var(--loire-mid);
+      background: #f0f8fa;
+    }
+
+    /* Sliders + Champs numériques synchronisés */
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+
+    .value-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.55rem;
+    }
+
+    .value-badge input[type="number"] {
+      width: 62px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--loire-deep);
+      text-align: right;
+    }
+
+    .value-badge input[type="number"]:focus {
+      outline: none;
+    }
+
+    .value-badge span.unit {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+    }
+
+    .pill-low { background: #e0f2fe; color: #0369a1; }
+    .pill-mid { background: #dcfce7; color: #15803d; }
+    .pill-high { background: #fef3c7; color: #b45309; }
+    .pill-flood { background: #fee2e2; color: #b91c1c; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #dce5ec;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--loire-mid);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 52, 67, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s, background-color 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: var(--loire-deep);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--loire-mid);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 52, 67, 0.3);
+      cursor: pointer;
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Options météo discrètes */
+    .meteo-box {
+      background: var(--bg-sand);
+      border: 1px solid #eadfce;
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .meteo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #5c4d3c;
+      user-select: none;
+    }
+
+    .meteo-live-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed #dfd2be;
+      font-size: 0.79rem;
+      color: #5c4d3c;
+    }
+
+    .meteo-live-readings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-weight: 600;
+    }
+
+    .meteo-offset-tag {
+      background: #ffffff;
+      border: 1px solid #d5c7b2;
+      color: var(--loire-deep);
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .meteo-controls {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed #dfd2be;
+    }
+
+    .meteo-controls.open {
+      display: grid;
+    }
+
+    .meteo-controls select {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d5c7b2;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      margin-top: 0.25rem;
+    }
+
+    .meteo-controls label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #6b5b49;
+    }
+
+    .meteo-reset-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #6b5b49;
+    }
+
+    .btn-meteo-auto {
+      border: 1px solid #d5c7b2;
+      background: #ffffff;
+      color: #5c4d3c;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-meteo-auto:hover {
+      border-color: var(--loire-mid);
+      color: var(--loire-deep);
+    }
+
+    /* ==========================================================================
+       CARTE DE RÉSULTATS & FRISE CHRONOLOGIQUE
+       ========================================================================== */
+    .result-hero {
+      background: linear-gradient(145deg, #f0f7fa 0%, #e4f1f5 100%);
+      border: 1px solid #c5dfe8;
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      text-align: center;
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .result-hero.flood-warning {
+      background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%);
+      border-color: #fdba74;
+    }
+
+    .result-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--loire-mid);
+      margin-bottom: 0.3rem;
+    }
+
+    .result-hero.flood-warning .result-eyebrow {
+      color: var(--loire-red);
+    }
+
+    .result-main-time {
+      font-size: clamp(2.1rem, 4.5vw, 2.85rem);
+      font-weight: 800;
+      color: var(--loire-deep);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0.2rem 0;
+    }
+
+    .result-hero.flood-warning .result-main-time {
+      font-size: 1.55rem;
+      color: #9a3412;
+      margin: 0.45rem 0;
+    }
+
+    .result-window {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(29, 111, 138, 0.2);
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--loire-deep);
+      margin-top: 0.35rem;
+    }
+
+    /* Indicateurs clés (3 colonnes) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 0.75rem;
+      border: 1px solid var(--border-light);
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+      margin-top: 0.2rem;
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    /* Frise chronologique visuelle */
+    .timeline-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .timeline-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flow-direction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      background: var(--loire-light);
+      color: #0f5257;
+    }
+
+    .timeline-track-wrapper {
+      position: relative;
+      padding: 1.65rem 0 1.85rem;
+    }
+
+    .timeline-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d6f8a 0%, #64b5c9 46%, #94a3b8 50%, #2a9d8f 54%, #176b60 100%);
+      position: relative;
+    }
+
+    .timeline-slack-zone {
+      position: absolute;
+      top: -3px;
+      height: 18px;
+      background: rgba(217, 119, 6, 0.28);
+      border: 1.5px dashed var(--loire-amber);
+      border-radius: 6px;
+      transition: left 0.3s ease, width 0.3s ease;
+    }
+
+    .timeline-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.3s ease;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--loire-deep);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .pin-dot.renverse {
+      border-color: var(--loire-amber);
+      width: 18px;
+      height: 18px;
+    }
+
+    .pin-label-top {
+      position: absolute;
+      bottom: 22px;
+      white-space: nowrap;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--loire-deep);
+      background: var(--bg-subtle);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+    }
+
+    .pin-label-bottom {
+      position: absolute;
+      top: 22px;
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--loire-amber);
+      background: var(--loire-amber-bg);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid #fcd34d;
+    }
+
+    .timeline-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Boutons d'action */
+    .actions-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      flex: 1;
+      min-width: 150px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--loire-deep);
+      color: #ffffff;
+      border: 1px solid var(--loire-deep);
+    }
+
+    .btn-primary:hover {
+      background: #17495e;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--loire-deep);
+      border: 1.5px solid var(--border-light);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--loire-mid);
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       SECTION COMPARATIVE MULTI-ESCALES (CORDEMAIS -> LE PELLERIN -> NANTES)
+       ========================================================================== */
+    .estuary-section {
+      margin-top: 1.5rem;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      padding: 1.5rem;
+    }
+
+    .estuary-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .estuary-header-left h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .estuary-header-left p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .estuary-flow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--loire-mid);
+    }
+
+    .estuary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      position: relative;
+    }
+
+    @media (max-width: 840px) {
+      .estuary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .station-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .station-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .station-card.primary-station {
+      background: linear-gradient(165deg, #f0f8fb 0%, #e4f2f7 100%);
+      border: 2px solid var(--loire-mid);
+      box-shadow: 0 6px 20px rgba(29, 111, 138, 0.12);
+    }
+
+    .station-card.flood-card {
+      background: linear-gradient(165deg, #fff7ed 0%, #ffedd5 100%);
+      border-color: #fdba74;
+    }
+
+    .station-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .station-pk {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--loire-mid);
+    }
+
+    .station-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+      line-height: 1.2;
+      margin-top: 0.15rem;
+    }
+
+    .station-subname {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .station-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .primary-station .station-badge {
+      background: var(--loire-deep);
+      color: #ffffff;
+      border-color: var(--loire-deep);
+    }
+
+    .station-tide-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .station-tide-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .station-tide-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .station-tide-input-wrap input[type="time"] {
+      font-size: 0.88rem;
+      padding: 0.2rem 0.45rem;
+      width: 102px;
+      border-width: 1.5px;
+      background: #ffffff;
+    }
+
+    .station-tide-readonly {
+      font-weight: 800;
+      color: var(--loire-deep);
+      font-size: 0.9rem;
+    }
+
+    .station-renverse-box {
+      background: #ffffff;
+      border: 1px solid rgba(29, 111, 138, 0.18);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .station-renverse-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .station-renverse-time {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--loire-deep);
+      line-height: 1.15;
+      margin: 0.2rem 0;
+    }
+
+    .station-card.flood-card .station-renverse-time {
+      font-size: 1.1rem;
+      color: var(--loire-red);
+      margin: 0.35rem 0;
+    }
+
+    .station-slack {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--loire-mid);
+    }
+
+    .station-footer-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+    }
+
+    .station-mini-metric {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.6rem;
+    }
+
+    .station-mini-metric span {
+      display: block;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .station-mini-metric strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--loire-deep);
+      margin-top: 0.1rem;
+    }
+
+    /* ==========================================================================
+       ACCORDÉON MÉTHODE & TABLE 5
+       ========================================================================== */
+    details.method-details {
+      margin-top: 1.5rem;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.method-details summary {
+      padding: 1.1rem 1.5rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--loire-deep);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.method-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.method-details summary::after {
+      content: "▼";
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    details.method-details[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .method-body {
+      padding: 0 1.5rem 1.5rem;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .method-body p {
+      margin-top: 0.85rem;
+    }
+
+    .interp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.84rem;
+    }
+
+    .interp-table th, .interp-table td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .interp-table th {
+      background: var(--bg-subtle);
+      color: var(--loire-deep);
+      font-weight: 700;
+    }
+
+    .interp-table tr.highlight-row {
+      background: #eaf5f8;
+      font-weight: 700;
+      color: var(--loire-deep);
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--loire-deep);
+      color: #ffffff;
+      padding: 0.75rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--loire-mid);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCART COMPACT POUR INTÉGRATION SITE AVIRON (?widget=1) -->
+  <div id="widget-shell" aria-label="Encart marées et renverse au Pellerin">
+    <div class="widget-card">
+      <div class="widget-header">
+        <div class="widget-title-group">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+            <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+          </svg>
+          Marées &amp; Renverse • Le Pellerin
+        </div>
+        <span class="widget-date" id="w-today-date">--</span>
+      </div>
+
+      <div class="widget-body">
+        <!-- Prochaine étale + Renverse au Pellerin -->
+        <div class="widget-next-box" id="w-next-box">
+          <div class="widget-etale-col">
+            <span class="widget-eyebrow" id="w-next-eyebrow">Prochaine étale au Pellerin</span>
+            <span class="widget-etale-main" id="w-next-etale">--</span>
+            <span class="widget-etale-sub" id="w-next-sub">Chargement...</span>
+          </div>
+          <div class="widget-renverse-col">
+            <div class="widget-renverse-label">Renverse Pellerin</div>
+            <div class="widget-renverse-time" id="w-next-renverse">--h--</div>
+            <div class="widget-renverse-delta" id="w-next-delta">--</div>
+          </div>
+        </div>
+
+        <!-- 2ème étale suivante -->
+        <div class="widget-second-tide">
+          <span>Étale suivante : <strong id="w-second-etale">--</strong></span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="w-second-renverse">Renverse ~ --h--</span>
+        </div>
+
+        <!-- Horaires Cordemais et Nantes en plus petit -->
+        <div class="widget-neighbors">
+          <span>Cordemais : <strong id="w-cord-info">--</strong></span>
+          <span>Nantes (Maison Brûlée) : <strong id="w-nant-info">--</strong></span>
+        </div>
+      </div>
+
+      <div class="widget-footer">
+        <span class="widget-flow-tag" id="w-flow-info">Loire : -- m³/s</span>
+        <a href="?" target="_blank" rel="noopener noreferrer" class="widget-detail-link" id="w-detail-link">
+          Voir le détail complet
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="header-inner">
+      <div class="badge-location">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        Estuaire de la Loire • PK 36 (Le Pellerin)
+      </div>
+      <h1>Estimateur de Renverse de Courant</h1>
+      <p class="subtitle">
+        Calcul du décalage entre l'heure de marée officielle au Pellerin et l'inversion réelle du courant (flot / jusant), interpolé d'après la Table 5 de Nantes Saint-Nazaire Port.
+      </p>
+    </div>
+    <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none">
+      <path fill="#f3f6f8" d="M0,16 C320,48 560,0 920,24 C1180,40 1340,18 1440,12 L1440,48 L0,48 Z"></path>
+    </svg>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main>
+    <!-- BANDEAU SYNCHRONISATION EN DIRECT -->
+    <section class="live-banner" aria-label="Données en direct du port de Nantes">
+      <div class="live-banner-top">
+        <div class="sync-status-group">
+          <span class="sync-pill loading" id="sync-pill">
+            <span class="pulse-dot"></span>
+            <span id="sync-status-text">Connexion à nantes.port.fr...</span>
+          </span>
+          <span class="sync-pill loading" id="weather-sync-pill">
+            <span class="pulse-dot"></span>
+            <span id="weather-status-text">Météo Open-Meteo...</span>
+          </span>
+          <span class="sync-meta" id="sync-meta">
+            Consultation : <strong id="consult-clock">--h--</strong> • Débit Loire : <strong id="live-flow-label">-- m³/s</strong>
+          </span>
+        </div>
+        <button type="button" class="btn-sync" id="btn-sync" title="Actualiser les marées et la météo en direct">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Synchroniser maintenant
+        </button>
+      </div>
+
+      <div class="surrounding-tides-bar" id="surrounding-tides-bar">
+        <span class="surrounding-label">Étales au Pellerin :</span>
+        <div id="surrounding-chips" style="display: flex; flex-wrap: wrap; gap: 0.45rem;"></div>
+        <span class="nearest-context-note" id="nearest-context-note">Recherche de l'étale la plus proche...</span>
+      </div>
+    </section>
+
+    <div class="grid-layout">
+
+      <!-- COLONNE GAUCHE : PARAMÈTRES -->
+      <section class="card" aria-label="Paramètres de marée et de débit">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          1. Paramètres observés
+        </h2>
+
+        <!-- Type de marée -->
+        <div class="form-group">
+          <label class="field-label">Type d'étale au Pellerin</label>
+          <div class="tide-toggle" role="group" aria-label="Choix Pleine Mer ou Basse Mer">
+            <button type="button" class="tide-btn active" id="btn-pm" data-tide="PM">
+              <div class="tide-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </div>
+              <div class="tide-btn-text">
+                <strong>Pleine Mer (PM)</strong>
+                <span>Fin du flot → Jusant</span>
+              </div>
+            </button>
+
+            <button type="button" class="tide-btn" id="btn-bm" data-tide="BM">
+              <div class="tide-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <div class="tide-btn-text">
+                <strong>Basse Mer (BM)</strong>
+                <span>Fin du jusant → Flot</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Heure officielle de marée -->
+        <div class="form-group">
+          <label class="field-label" for="tide-time">
+            <span>Heure officielle au Pellerin</span>
+            <span class="label-hint" id="selected-date-hint">Heure locale (SHOM)</span>
+          </label>
+          <div class="time-input-wrapper">
+            <input type="time" id="tide-time" value="14:14" required />
+            <div class="quick-presets">
+              <button type="button" class="preset-chip" id="btn-restore-nearest" title="Aller à la prochaine étale à venir">Prochaine étale</button>
+              <button type="button" class="preset-chip" data-time="11:07" data-coeff="44" data-flow="565" data-tide="PM" title="Exemple mortes-eaux">Simul. Mortes-eaux (44)</button>
+              <button type="button" class="preset-chip" data-time="16:30" data-coeff="95" data-flow="1200" data-tide="PM" title="Exemple vives-eaux">Simul. Vives-eaux (95)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coefficient de marée -->
+        <div class="form-group">
+          <div class="slider-header">
+            <label class="field-label" for="coeff-range" style="margin-bottom: 0;">
+              <span>Coefficient de marée <span id="coeff-badge" class="status-pill pill-mid">Moyenne</span></span>
+            </label>
+            <div class="value-badge">
+              <input type="number" id="coeff-num" min="20" max="120" value="62" aria-label="Coefficient numérique" />
+              <span class="unit">coeff.</span>
+            </div>
+          </div>
+          <input type="range" id="coeff-range" min="20" max="120" value="62" />
+          <div class="scale-ticks">
+            <span>20 (Mortes-eaux)</span>
+            <span>45</span>
+            <span>70 (Moy.)</span>
+            <span>95</span>
+            <span>120 (Vives-eaux)</span>
+          </div>
+        </div>
+
+        <!-- Débit de la Loire -->
+        <div class="form-group">
+          <div class="slider-header">
+            <label class="field-label" for="flow-range" style="margin-bottom: 0;">
+              <span>Débit de la Loire <span id="flow-badge" class="status-pill pill-mid">Débit modéré</span></span>
+            </label>
+            <div class="value-badge">
+              <input type="number" id="flow-num" min="100" max="4000" step="10" value="565" aria-label="Débit en m3/s" />
+              <span class="unit">m³/s</span>
+            </div>
+          </div>
+          <input type="range" id="flow-range" min="100" max="4000" step="5" value="565" />
+          <div class="scale-ticks">
+            <span>200 (Étiage)</span>
+            <span>1000 (Moyen)</span>
+            <span>2000</span>
+            <span>3000+ (Crue)</span>
+          </div>
+        </div>
+
+        <!-- Options météo (vent & pression) -->
+        <div class="meteo-box">
+          <div class="meteo-header" id="meteo-toggle">
+            <span>🌬️ Vent &amp; Pression atmosphérique (auto / manuel)</span>
+            <span id="meteo-arrow">+</span>
+          </div>
+          <div class="meteo-live-summary">
+            <div class="meteo-live-readings">
+              <span id="meteo-wind-display">Vent : -- km/h (--)</span>
+              <span>•</span>
+              <span id="meteo-press-display">Pression : -- hPa</span>
+            </div>
+            <span class="meteo-offset-tag" id="meteo-offset-display">Correction : 0 min</span>
+          </div>
+          <div class="meteo-controls" id="meteo-controls">
+            <div>
+              <label for="wind-select">Vent dominant en estuaire</label>
+              <select id="wind-select">
+                <option value="auto" selected>Auto (Open-Meteo en direct)</option>
+                <option value="0">Calme / Faible (0 min)</option>
+                <option value="8">Secteur Ouest / SO fort (+8 min PM / -5 BM)</option>
+                <option value="-8">Secteur Est / NE fort (-8 min PM / +5 BM)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pressure-select">Pression atmosphérique</label>
+              <select id="pressure-select">
+                <option value="auto" selected>Auto (Open-Meteo en direct)</option>
+                <option value="0">Normale ~1013 hPa (0 min)</option>
+                <option value="4">Dépression &lt; 995 hPa (+4 min)</option>
+                <option value="-4">Anticyclone &gt; 1030 hPa (-4 min)</option>
+              </select>
+            </div>
+            <div class="meteo-reset-row">
+              <span id="meteo-source-caption">Station : Le Pellerin (47.20°N, -1.75°O)</span>
+              <button type="button" class="btn-meteo-auto" id="btn-meteo-auto">Réactiver Auto</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLONNE DROITE : RÉSULTATS -->
+      <section class="card" aria-label="Résultats de l'estimation">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          2. Estimation de la renverse
+        </h2>
+
+        <!-- Bloc principal résultat -->
+        <div class="result-hero" id="result-hero">
+          <div class="result-eyebrow" id="result-eyebrow">Heure estimée de renverse au Pellerin</div>
+          <div class="result-main-time" id="result-time">14h40</div>
+          <div class="result-window" id="result-window">Étale de courant nul : 14h35 — 14h45</div>
+        </div>
+
+        <!-- 3 métriques clés -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Décalage (Δt)</div>
+            <div class="metric-value" id="metric-delta">+26 min</div>
+            <div class="metric-sub" id="metric-delta-sub">Après la Pleine Mer</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Nouveau courant</div>
+            <div class="metric-value" id="metric-direction">Jusant</div>
+            <div class="metric-sub" id="metric-direction-sub">Courant descendant</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Vitesse max est.</div>
+            <div class="metric-value" id="metric-speed">2,1 nds</div>
+            <div class="metric-sub" id="metric-speed-sub">~ 3,9 km/h en pointe</div>
+          </div>
+        </div>
+
+        <!-- Frise chronologique visuelle -->
+        <div class="timeline-card" id="timeline-card">
+          <div class="timeline-title">
+            <span>Chronologie de l'inversion</span>
+            <span class="flow-direction-badge" id="flow-transition-badge">Flot (montant) → Jusant (descendant)</span>
+          </div>
+
+          <div class="timeline-track-wrapper">
+            <div class="timeline-bar" id="timeline-bar">
+              <!-- Zone d'étale (± 5 min) -->
+              <div class="timeline-slack-zone" id="timeline-slack" style="left: 55%; width: 16%;"></div>
+
+              <!-- Repère Heure Marée -->
+              <div class="timeline-pin" id="pin-tide" style="left: 25%;">
+                <span class="pin-label-top" id="pin-tide-label">PM 14h14</span>
+                <div class="pin-dot"></div>
+              </div>
+
+              <!-- Repère Renverse -->
+              <div class="timeline-pin" id="pin-renverse" style="left: 63%;">
+                <div class="pin-dot renverse"></div>
+                <span class="pin-label-bottom" id="pin-renverse-label">Renverse ~14h40</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-legend">
+            <span id="legend-before">← Courant montant (Flot)</span>
+            <span id="legend-after">Courant descendant (Jusant) →</span>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="actions-row">
+          <button type="button" class="btn-action btn-primary" id="btn-copy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copier la prévision
+          </button>
+          <a href="https://www.nantes.port.fr/fr/le-port-en-direct/horaires-des-marees" target="_blank" rel="noopener noreferrer" class="btn-action btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            Horaires Nantes Port
+          </a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- SECTION COMPARATIVE MULTI-ESCALES (CORDEMAIS -> LE PELLERIN -> NANTES) -->
+    <section class="estuary-section" aria-label="Comparatif des renverses le long de l'estuaire">
+      <div class="estuary-header">
+        <div class="estuary-header-left">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h20"></path>
+              <polyline points="16 6 22 12 16 18"></polyline>
+            </svg>
+            Comparatif le long de l'estuaire (Aval → Amont)
+          </h2>
+          <p>Horaires de marée et renverses estimées simultanément à Cordemais, au Pellerin et à Nantes (Usine Brûlée / Maison Brûlée).</p>
+        </div>
+        <div class="estuary-flow-pill" id="estuary-propagation-note">
+          Onde de marée : Cordemais → +20 min → Le Pellerin → +25 min → Nantes
+        </div>
+      </div>
+
+      <div class="estuary-grid">
+        <!-- CARTE 1 : CORDEMAIS (AVAL) -->
+        <article class="station-card" id="card-cordemais">
+          <div class="station-top">
+            <div>
+              <div class="station-pk">Aval • PK 26</div>
+              <h3 class="station-name">Cordemais</h3>
+              <div class="station-subname">Centrale / Estuaire moyen</div>
+            </div>
+            <span class="station-badge">Aval</span>
+          </div>
+
+          <div class="station-tide-row">
+            <span class="station-tide-label" id="cord-tide-type-label">Pleine Mer (SHOM)</span>
+            <div class="station-tide-input-wrap">
+              <input type="time" id="cord-tide-time" value="13:54" aria-label="Heure de marée à Cordemais" />
+            </div>
+          </div>
+
+          <div class="station-renverse-box">
+            <div class="station-renverse-eyebrow">Renverse estimée</div>
+            <div class="station-renverse-time" id="cord-renverse-time">14h35</div>
+            <div class="station-slack" id="cord-slack-window">Étale : 14h30 — 14h40</div>
+          </div>
+
+          <div class="station-footer-metrics">
+            <div class="station-mini-metric">
+              <span>Décalage (Δt)</span>
+              <strong id="cord-delta">+41 min</strong>
+            </div>
+            <div class="station-mini-metric">
+              <span>Vitesse max est.</span>
+              <strong id="cord-speed">2,3 nds (4,3 km/h)</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARTE 2 : LE PELLERIN (CENTRE - STATION PRINCIPALE) -->
+        <article class="station-card primary-station" id="card-pellerin">
+          <div class="station-top">
+            <div>
+              <div class="station-pk">Centre • PK 36</div>
+              <h3 class="station-name">Le Pellerin</h3>
+              <div class="station-subname">Bac du Pellerin / Couëron</div>
+            </div>
+            <span class="station-badge">Station sélectionnée</span>
+          </div>
+
+          <div class="station-tide-row">
+            <span class="station-tide-label" id="pell-tide-type-label">Pleine Mer (SHOM)</span>
+            <span class="station-tide-readonly" id="pell-tide-time-display">14h14</span>
+          </div>
+
+          <div class="station-renverse-box">
+            <div class="station-renverse-eyebrow">Renverse estimée</div>
+            <div class="station-renverse-time" id="pell-renverse-time">14h40</div>
+            <div class="station-slack" id="pell-slack-window">Étale : 14h35 — 14h45</div>
+          </div>
+
+          <div class="station-footer-metrics">
+            <div class="station-mini-metric">
+              <span>Décalage (Δt)</span>
+              <strong id="pell-delta">+26 min</strong>
+            </div>
+            <div class="station-mini-metric">
+              <span>Vitesse max est.</span>
+              <strong id="pell-speed">2,1 nds (3,9 km/h)</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARTE 3 : NANTES USINE BRÛLÉE / MAISON BRÛLÉE (AMONT) -->
+        <article class="station-card" id="card-nantes">
+          <div class="station-top">
+            <div>
+              <div class="station-pk">Amont • PK 48</div>
+              <h3 class="station-name">Nantes — Usine Brûlée</h3>
+              <div class="station-subname">Secteur Maison Brûlée / Bouguenais</div>
+            </div>
+            <span class="station-badge">Amont</span>
+          </div>
+
+          <div class="station-tide-row">
+            <span class="station-tide-label" id="nant-tide-type-label">Pleine Mer (SHOM)</span>
+            <div class="station-tide-input-wrap">
+              <input type="time" id="nant-tide-time" value="14:40" aria-label="Heure de marée à Nantes Usine Brûlée" />
+            </div>
+          </div>
+
+          <div class="station-renverse-box">
+            <div class="station-renverse-eyebrow">Renverse estimée</div>
+            <div class="station-renverse-time" id="nant-renverse-time">14h51</div>
+            <div class="station-slack" id="nant-slack-window">Étale : 14h46 — 14h56</div>
+          </div>
+
+          <div class="station-footer-metrics">
+            <div class="station-mini-metric">
+              <span>Décalage (Δt)</span>
+              <strong id="nant-delta">+11 min</strong>
+            </div>
+            <div class="station-mini-metric">
+              <span>Vitesse max est.</span>
+              <strong id="nant-speed">1,9 nds (3,5 km/h)</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ACCORDÉON EXPLICATIF & INTERPOLATION -->
+    <details class="method-details">
+      <summary>Détail du calcul & valeurs interpolées (Table 5 : Cordemais ↔ Nantes)</summary>
+      <div class="method-body">
+        <p>
+          Le port du <strong>Pellerin (PK 36)</strong> est situé géographiquement à mi-distance entre <strong>Cordemais (PK 26)</strong> et <strong>Nantes Usine Brûlée (PK 48)</strong>. Ce calculateur effectue une <strong>interpolation bilinéaire</strong> à partir des abaques de la <em>Table 5 — Corrections relatives aux renverses de courant</em> de Nantes Saint-Nazaire Port en croisant le <strong>coefficient de marée</strong> (références 45, 70, 95) et le <strong>débit fluvial de la Loire</strong> (références 200, 1000 et 3000 m³/s).
+        </p>
+
+        <table class="interp-table" aria-label="Détail de l'interpolation géographique">
+          <thead>
+            <tr>
+              <th>Point de référence</th>
+              <th>Décalage fin de Flot (après PM)</th>
+              <th>Décalage fin de Jusant (après BM)</th>
+              <th>Vitesse max indicative</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cordemais (aval, PK 26)</td>
+              <td id="tbl-cord-pm">+41 min</td>
+              <td id="tbl-cord-bm">+33 min</td>
+              <td id="tbl-cord-spd">2,3 nds</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Le Pellerin (interpolé, PK 36)</td>
+              <td id="tbl-pell-pm">+26 min</td>
+              <td id="tbl-pell-bm">+31 min</td>
+              <td id="tbl-pell-spd">2,1 nds</td>
+            </tr>
+            <tr>
+              <td>Nantes Usine Brûlée (amont, PK 48)</td>
+              <td id="tbl-nant-pm">+11 min</td>
+              <td id="tbl-nant-bm">+29 min</td>
+              <td id="tbl-nant-spd">1,9 nds</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p style="font-size: 0.82rem; margin-top: 0.85rem;">
+          <strong>Note hydrologique :</strong> En période de forte crue (&gt; 2 200 m³/s), l'onde de marée fait toujours monter le niveau d'eau au Pellerin, mais la poussée fluviale devient supérieure au courant de flot : le courant reste alors descendant en permanence (absence de renverse en flot).
+        </p>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    Outil d'aide à la navigation et à l'observation en Loire • Données de référence :
+    <a href="https://www.nantes.port.fr/fr/le-port-en-direct/horaires-des-marees" target="_blank" rel="noopener noreferrer">Nantes Saint-Nazaire Port</a> &amp; SHOM.
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Prévision copiée dans le presse-papiers</div>
+
+  <!-- ==========================================================================
+       LOGIQUE JAVASCRIPT (MODÈLE TABLE 5 + INTERPOLATION BILINÉAIRE)
+       ========================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------------
+         0. DÉTECTION DU MODE WIDGET COMPACT (?widget=1)
+         ------------------------------------------------------------------------ */
+      const urlParams = new URLSearchParams(window.location.search);
+      const isWidgetMode = urlParams.get("widget") === "1";
+      const customDetailUrl = urlParams.get("detail");
+
+      if (isWidgetMode) {
+        document.body.classList.add("is-widget");
+        const detailLinkEl = document.getElementById("w-detail-link");
+        if (customDetailUrl) {
+          detailLinkEl.href = customDetailUrl;
+        } else {
+          const fullUrl = new URL(window.location.href);
+          fullUrl.searchParams.delete("widget");
+          fullUrl.searchParams.delete("detail");
+          detailLinkEl.href = fullUrl.toString();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         1. DONNÉES DE RÉFÉRENCE — TABLE 5 NANTES SAINT-NAZAIRE PORT
+         ------------------------------------------------------------------------ */
+      const COEFF_AXIS = [45, 70, 95];
+      const FLOW_AXIS = [200, 1000, 3000];
+
+      const TABLE_5 = {
+        cordemais: {
+          PM: [
+            [40, 38, -25],
+            [53, 45, -15],
+            [50, 40, 0]
+          ],
+          BM: [
+            [30, 35, 68],
+            [25, 38, 75],
+            [33, 38, 68]
+          ],
+          speed: [
+            [1.6, 1.8, 2.7],
+            [2.2, 2.4, 3.1],
+            [2.9, 3.1, 3.6]
+          ]
+        },
+        nantes: {
+          PM: [
+            [30, 0, null],
+            [23, 0, null],
+            [50, 10, null]
+          ],
+          BM: [
+            [25, 25, 105],
+            [25, 38, 105],
+            [23, 38, 105]
+          ],
+          speed: [
+            [1.4, 1.7, 3.0],
+            [2.0, 2.2, 3.4],
+            [2.6, 2.8, 3.8]
+          ]
+        }
+      };
+
+      /* ------------------------------------------------------------------------
+         2. FONCTIONS D'INTERPOLATION MATHÉMATIQUE
+         ------------------------------------------------------------------------ */
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function getAxisPosition(axis, value) {
+        if (value <= axis[0]) {
+          const span = axis[1] - axis[0];
+          const t = clamp((value - axis[0]) / span, -0.35, 0);
+          return { i0: 0, i1: 1, t };
+        }
+        if (value >= axis[axis.length - 1]) {
+          const last = axis.length - 1;
+          const span = axis[last] - axis[last - 1];
+          const t = clamp(1 + (value - axis[last]) / span, 1, 1.25);
+          return { i0: last - 1, i1: last, t };
+        }
+        for (let i = 0; i < axis.length - 1; i++) {
+          if (value >= axis[i] && value <= axis[i + 1]) {
+            const t = (value - axis[i]) / (axis[i + 1] - axis[i]);
+            return { i0: i, i1: i + 1, t };
+          }
+        }
+        return { i0: 0, i1: 1, t: 0 };
+      }
+
+      function bilinearInterpolate(matrix, coeff, flow) {
+        const cPos = getAxisPosition(COEFF_AXIS, coeff);
+        const fPos = getAxisPosition(FLOW_AXIS, flow);
+
+        const v00 = matrix[cPos.i0][fPos.i0];
+        const v01 = matrix[cPos.i0][fPos.i1];
+        const v10 = matrix[cPos.i1][fPos.i0];
+        const v11 = matrix[cPos.i1][fPos.i1];
+
+        if (v01 === null || v11 === null) {
+          if (flow > 2200) return null;
+          const vAt1000 = lerp(v00, v10, cPos.t);
+          const ratioHigh = clamp((flow - 1000) / (2200 - 1000), 0, 1);
+          return lerp(vAt1000, -15, ratioHigh);
+        }
+
+        const interpFlow0 = lerp(v00, v01, fPos.t);
+        const interpFlow1 = lerp(v10, v11, fPos.t);
+        return lerp(interpFlow0, interpFlow1, cPos.t);
+      }
+
+      /* ------------------------------------------------------------------------
+         3. GESTION DU TEMPS (HH:MM)
+         ------------------------------------------------------------------------ */
+      function parseTimeToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(":")) return 12 * 60;
+        const [h, m] = timeStr.split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function formatMinutesToFrenchTime(totalMinutes) {
+        let mins = Math.round(totalMinutes) % 1440;
+        if (mins < 0) mins += 1440;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${String(h).padStart(2, "0")}h${String(m).padStart(2, "0")}`;
+      }
+
+      function formatSignedMinutes(val) {
+        const rounded = Math.round(val);
+        if (rounded > 0) return `+${rounded} min`;
+        if (rounded < 0) return `${rounded} min`;
+        return "0 min";
+      }
+
+      /* ------------------------------------------------------------------------
+         4. RÉFÉRENCES DOM & ÉTAT DE L'APPLICATION
+         ------------------------------------------------------------------------ */
+      const state = {
+        tideType: "PM",
+        time: "14:14",
+        cordemaisTime: "13:54",
+        nantesTime: "14:40",
+        manualStationTimes: false,
+        dateLabel: "",
+        coeff: 62,
+        flow: 565,
+        windMode: "auto",
+        pressureMode: "auto",
+        liveWeather: {
+          windKmh: 9,
+          windKnots: 4.9,
+          windDeg: 65,
+          windCardinal: "ENE",
+          pressureHpa: 1035,
+          isLive: false,
+          sourceLabel: "Station Infoclimat MF44120002 (repli local)"
+        },
+        liveEvents: [],
+        nearestEventIndex: -1,
+        nextEventIndex: -1,
+        selectedEventIndex: -1,
+        liveFlowDetected: 565.4,
+        isLiveSource: false
+      };
+
+      const elBtnPm = document.getElementById("btn-pm");
+      const elBtnBm = document.getElementById("btn-bm");
+      const elTime = document.getElementById("tide-time");
+      const elCordTime = document.getElementById("cord-tide-time");
+      const elNantTime = document.getElementById("nant-tide-time");
+      const elDateHint = document.getElementById("selected-date-hint");
+      const elCoeffRange = document.getElementById("coeff-range");
+      const elCoeffNum = document.getElementById("coeff-num");
+      const elCoeffBadge = document.getElementById("coeff-badge");
+      const elFlowRange = document.getElementById("flow-range");
+      const elFlowNum = document.getElementById("flow-num");
+      const elFlowBadge = document.getElementById("flow-badge");
+      const elWind = document.getElementById("wind-select");
+      const elPressure = document.getElementById("pressure-select");
+
+      /* ------------------------------------------------------------------------
+         4B. DONNÉES DE SECOURS INTÉGRÉES (SHOM DÉCEMBRE 2026)
+         ------------------------------------------------------------------------ */
+      const FALLBACK_SCHEDULE_DEC_2026 = [
+        { dateStr: "2026-12-04", dayShort: "Ven 04/12", type: "PM", time: "01:08", cordTime: "00:48", nantTime: "01:34", coeff: 60 },
+        { dateStr: "2026-12-04", dayShort: "Ven 04/12", type: "BM", time: "08:30", cordTime: "07:53", nantTime: "09:16", coeff: 60 },
+        { dateStr: "2026-12-04", dayShort: "Ven 04/12", type: "PM", time: "13:13", cordTime: "12:53", nantTime: "13:39", coeff: 59 },
+        { dateStr: "2026-12-04", dayShort: "Ven 04/12", type: "BM", time: "21:00", cordTime: "20:23", nantTime: "21:46", coeff: 59 },
+        { dateStr: "2026-12-05", dayShort: "Sam 05/12", type: "PM", time: "02:12", cordTime: "01:52", nantTime: "02:38", coeff: 59 },
+        { dateStr: "2026-12-05", dayShort: "Sam 05/12", type: "BM", time: "09:34", cordTime: "08:57", nantTime: "10:20", coeff: 59 },
+        { dateStr: "2026-12-05", dayShort: "Sam 05/12", type: "PM", time: "14:14", cordTime: "13:54", nantTime: "14:40", coeff: 62 },
+        { dateStr: "2026-12-05", dayShort: "Sam 05/12", type: "BM", time: "22:07", cordTime: "21:30", nantTime: "22:53", coeff: 62 },
+        { dateStr: "2026-12-06", dayShort: "Dim 06/12", type: "PM", time: "03:06", cordTime: "02:46", nantTime: "03:32", coeff: 65 },
+        { dateStr: "2026-12-06", dayShort: "Dim 06/12", type: "BM", time: "10:33", cordTime: "09:56", nantTime: "11:19", coeff: 65 },
+        { dateStr: "2026-12-06", dayShort: "Dim 06/12", type: "PM", time: "15:09", cordTime: "14:49", nantTime: "15:35", coeff: 69 },
+        { dateStr: "2026-12-06", dayShort: "Dim 06/12", type: "BM", time: "23:07", cordTime: "22:30", nantTime: "23:53", coeff: 69 },
+        { dateStr: "2026-12-07", dayShort: "Lun 07/12", type: "PM", time: "03:54", cordTime: "03:34", nantTime: "04:20", coeff: 74 },
+        { dateStr: "2026-12-07", dayShort: "Lun 07/12", type: "BM", time: "11:26", cordTime: "10:49", nantTime: "12:12", coeff: 74 },
+        { dateStr: "2026-12-07", dayShort: "Lun 07/12", type: "PM", time: "15:59", cordTime: "15:39", nantTime: "16:25", coeff: 78 },
+        { dateStr: "2026-12-07", dayShort: "Lun 07/12", type: "BM", time: "23:59", cordTime: "23:22", nantTime: "00:45", coeff: 78 },
+        { dateStr: "2026-12-08", dayShort: "Mar 08/12", type: "PM", time: "04:39", cordTime: "04:19", nantTime: "05:05", coeff: 82 },
+        { dateStr: "2026-12-08", dayShort: "Mar 08/12", type: "BM", time: "12:14", cordTime: "11:37", nantTime: "13:00", coeff: 82 },
+        { dateStr: "2026-12-08", dayShort: "Mar 08/12", type: "PM", time: "16:46", cordTime: "16:26", nantTime: "17:12", coeff: 86 },
+        { dateStr: "2026-12-09", dayShort: "Mer 09/12", type: "BM", time: "00:46", cordTime: "00:09", nantTime: "01:32", coeff: 86 },
+        { dateStr: "2026-12-09", dayShort: "Mer 09/12", type: "PM", time: "05:22", cordTime: "05:02", nantTime: "05:48", coeff: 89 },
+        { dateStr: "2026-12-09", dayShort: "Mer 09/12", type: "BM", time: "12:58", cordTime: "12:21", nantTime: "13:44", coeff: 89 },
+        { dateStr: "2026-12-09", dayShort: "Mer 09/12", type: "PM", time: "17:31", cordTime: "17:11", nantTime: "17:57", coeff: 91 },
+        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "BM", time: "01:30", cordTime: "00:53", nantTime: "02:16", coeff: 91 },
+        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "PM", time: "06:03", cordTime: "05:43", nantTime: "06:29", coeff: 92 },
+        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "BM", time: "13:38", cordTime: "13:01", nantTime: "14:24", coeff: 92 },
+        { dateStr: "2026-12-10", dayShort: "Jeu 10/12", type: "PM", time: "18:13", cordTime: "17:53", nantTime: "18:39", coeff: 93 }
+      ];
+
+      function deriveNeighborStationTimes(pellerinTimeStr, tideType) {
+        const baseMins = parseTimeToMinutes(pellerinTimeStr);
+        const cordDelta = tideType === "PM" ? -20 : -37;
+        const nantDelta = tideType === "PM" ? 26 : 46;
+
+        const formatInputTime = (m) => {
+          let wrapped = Math.round(m) % 1440;
+          if (wrapped < 0) wrapped += 1440;
+          return `${String(Math.floor(wrapped / 60)).padStart(2, "0")}:${String(wrapped % 60).padStart(2, "0")}`;
+        };
+
+        return {
+          cordTime: formatInputTime(baseMins + cordDelta),
+          nantTime: formatInputTime(baseMins + nantDelta)
+        };
+      }
+
+      /* ------------------------------------------------------------------------
+         4C. RÉCUPÉRATION EN DIRECT DEPUIS NANTES.PORT.FR & PARSING HTML
+         ------------------------------------------------------------------------ */
+      const TARGET_PORT_URL = "https://www.nantes.port.fr/fr/le-port-en-direct/horaires-des-marees";
+
+      const MONTHS_FR = {
+        "janvier": 0, "janv": 0,
+        "février": 1, "fevrier": 1, "févr": 1, "fevr": 1,
+        "mars": 2,
+        "avril": 3, "avr": 3,
+        "mai": 4,
+        "juin": 5,
+        "juillet": 6, "juil": 6,
+        "août": 7, "aout": 7,
+        "septembre": 8, "sept": 8,
+        "octobre": 9, "oct": 9,
+        "novembre": 10, "nov": 10,
+        "décembre": 11, "decembre": 11, "déc": 11, "dec": 11
+      };
+
+      function buildEventTimestamp(dateStr, timeStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const [hh, mm] = timeStr.split(":").map(Number);
+        return new Date(y, m - 1, d, hh, mm, 0, 0);
+      }
+
+      function parseFrenchDateText(rawText, referenceYear) {
+        const clean = rawText.toLowerCase().replace(/\s+/g, " ").trim();
+        const slashMatch = clean.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+        if (slashMatch) {
+          const day = Number(slashMatch[1]);
+          const month = Number(slashMatch[2]) - 1;
+          const year = slashMatch[3] ? Number(slashMatch[3]) : referenceYear;
+          return {
+            dateObj: new Date(year, month, day),
+            dateStr: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+            dayShort: `${String(day).padStart(2, "0")}/${String(month + 1).padStart(2, "0")}`
+          };
+        }
+
+        const wordMatch = clean.match(/(?:lun|mar|mer|jeu|ven|sam|dim)[a-z]*\s+(\d{1,2})(?:er)?\s+([a-zûé]+)(?:\s+(\d{4}))?/);
+        if (wordMatch) {
+          const day = Number(wordMatch[1]);
+          const monthKey = wordMatch[2].replace(".", "");
+          const month = MONTHS_FR[monthKey];
+          if (month !== undefined) {
+            const year = wordMatch[3] ? Number(wordMatch[3]) : referenceYear;
+            const dayPrefix = clean.slice(0, 3);
+            const capPrefix = dayPrefix.charAt(0).toUpperCase() + dayPrefix.slice(1);
+            return {
+              dateObj: new Date(year, month, day),
+              dateStr: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+              dayShort: `${capPrefix} ${String(day).padStart(2, "0")}/${String(month + 1).padStart(2, "0")}`
+            };
+          }
+        }
+        return null;
+      }
+
+      function normalizeTimeCell(raw) {
+        if (!raw) return null;
+        const m = raw.trim().match(/(\d{1,2})\s*[h:]\s*(\d{2})/i);
+        if (!m) return null;
+        return `${String(Number(m[1])).padStart(2, "0")}:${m[2]}`;
+      }
+
+      function parseNantesPortHtml(htmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+        const bodyText = doc.body ? doc.body.textContent : htmlText;
+
+        let detectedFlow = null;
+        const flowRegexes = [
+          /D[ée]bit\s+de\s+la\s+Loire\s*[:\-–]?\s*([0-9]+(?:[.,][0-9]+)?)\s*m/i,
+          /D[ée]bit[^\d]{0,25}([0-9]{2,4}(?:[.,][0-9]+)?)\s*m[³3]\/s/i
+        ];
+        for (const rx of flowRegexes) {
+          const match = bodyText.match(rx);
+          if (match) {
+            detectedFlow = parseFloat(match[1].replace(",", "."));
+            break;
+          }
+        }
+
+        const now = new Date();
+        const tableYearMatch = bodyText.match(/(?:janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)\s+(20\d{2})/i);
+        const refYear = tableYearMatch ? Number(tableYearMatch[1]) : now.getFullYear();
+        const rawEvents = [];
+        const tables = Array.from(doc.querySelectorAll("table"));
+
+        for (const table of tables) {
+          let currentDateInfo = null;
+
+          const headerCells = Array.from(table.querySelectorAll("thead th, tr:first-child th, tr:first-child td"));
+          const portNames = headerCells.map(c => c.textContent.trim().toLowerCase());
+          const pIdx = portNames.findIndex(t => t.includes("pellerin"));
+          const cordIdx = portNames.findIndex(t => t.includes("cordemais"));
+          const nantIdx = portNames.findIndex(t => t.includes("nantes"));
+
+          const rows = Array.from(table.querySelectorAll("tbody tr, tr"));
+          for (const row of rows) {
+            const cells = Array.from(row.querySelectorAll("td"));
+            if (cells.length < 5) continue;
+
+            const cellTexts = cells.map(c => c.textContent.replace(/\s+/g, " ").trim());
+
+            const maybeDate = parseFrenchDateText(cellTexts[0], refYear);
+            if (maybeDate) {
+              currentDateInfo = maybeDate;
+            }
+            if (!currentDateInfo) continue;
+
+            let tideType = null;
+            let typeCellIndex = -1;
+            for (let i = 0; i < Math.min(3, cellTexts.length); i++) {
+              if (/^(PM|BM)$/i.test(cellTexts[i])) {
+                tideType = cellTexts[i].toUpperCase();
+                typeCellIndex = i;
+                break;
+              }
+            }
+            if (!tideType) continue;
+
+            let coeffVal = null;
+            const coeffCandidateIdx = typeCellIndex + 1;
+            if (cellTexts[coeffCandidateIdx] && /^\d{2,3}$/.test(cellTexts[coeffCandidateIdx])) {
+              const parsedC = Number(cellTexts[coeffCandidateIdx]);
+              if (parsedC >= 20 && parsedC <= 120) coeffVal = parsedC;
+            }
+
+            const extractPortTime = (colIdx, fallbackOffsetFromType) => {
+              let extracted = null;
+              if (colIdx !== -1 && headerCells.length > 0) {
+                const rowShift = headerCells.length - cells.length;
+                const targetIdx = colIdx - rowShift;
+                if (targetIdx >= 0 && targetIdx < cellTexts.length) {
+                  extracted = normalizeTimeCell(cellTexts[targetIdx]);
+                }
+              }
+              if (!extracted) {
+                const fallbackIdx = typeCellIndex + 1 + fallbackOffsetFromType;
+                extracted = normalizeTimeCell(cellTexts[fallbackIdx]);
+              }
+              return extracted;
+            };
+
+            const cordTime = extractPortTime(cordIdx, 3);
+            const pellerinTime = extractPortTime(pIdx, 4);
+            const nantTime = extractPortTime(nantIdx, 5);
+
+            if (pellerinTime) {
+              const derived = deriveNeighborStationTimes(pellerinTime, tideType);
+              rawEvents.push({
+                dateStr: currentDateInfo.dateStr,
+                dayShort: currentDateInfo.dayShort,
+                type: tideType,
+                time: pellerinTime,
+                cordTime: cordTime || derived.cordTime,
+                nantTime: nantTime || derived.nantTime,
+                coeff: coeffVal
+              });
+            }
+          }
+          if (rawEvents.length > 0) break;
+        }
+
+        for (let i = 0; i < rawEvents.length; i++) {
+          if (rawEvents[i].coeff === null) {
+            if (i > 0 && rawEvents[i - 1].coeff !== null) {
+              rawEvents[i].coeff = rawEvents[i - 1].coeff;
+            } else if (i + 1 < rawEvents.length && rawEvents[i + 1].coeff !== null) {
+              rawEvents[i].coeff = rawEvents[i + 1].coeff;
+            } else {
+              rawEvents[i].coeff = 70;
+            }
+          }
+        }
+
+        return {
+          flow: detectedFlow,
+          events: rawEvents
+        };
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 6500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+          clearTimeout(timer);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function fetchLiveNantesPortData() {
+        const encodedUrl = encodeURIComponent(TARGET_PORT_URL);
+        const candidates = [
+          {
+            name: "direct",
+            run: async () => {
+              const res = await fetchWithTimeout(TARGET_PORT_URL, 4500);
+              return await res.text();
+            }
+          },
+          {
+            name: "allorigins",
+            run: async () => {
+              const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodedUrl}`, 7000);
+              const json = await res.json();
+              if (!json || !json.contents) throw new Error("Empty allorigins payload");
+              return json.contents;
+            }
+          },
+          {
+            name: "corsproxy",
+            run: async () => {
+              const res = await fetchWithTimeout(`https://corsproxy.io/?${encodedUrl}`, 7000);
+              return await res.text();
+            }
+          }
+        ];
+
+        for (const source of candidates) {
+          try {
+            const html = await source.run();
+            const parsed = parseNantesPortHtml(html);
+            if (parsed.events.length >= 4 || parsed.flow !== null) {
+              return {
+                success: true,
+                sourceName: source.name,
+                flow: parsed.flow,
+                events: parsed.events
+              };
+            }
+          } catch (err) {
+            // Essai du relais suivant
+          }
+        }
+        return { success: false };
+      }
+
+      /* ------------------------------------------------------------------------
+         4D. RÉCUPÉRATION EN DIRECT MÉTÉO (VENT & PRESSION) — OPEN-METEO LE PELLERIN
+         ------------------------------------------------------------------------ */
+      const OPEN_METEO_PELLERIN_URL =
+        "https://api.open-meteo.com/v1/forecast?latitude=47.20&longitude=-1.75&current=pressure_msl,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh";
+
+      function degreesToCardinal16(deg) {
+        const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+        const idx = Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
+        return dirs[idx];
+      }
+
+      function computeAutoWeatherOffsets(tideType, weather) {
+        const rad = (weather.windDeg * Math.PI) / 180;
+        const westToEastPush = -Math.sin(rad);
+        const windSpeedFactor = clamp(weather.windKmh / 45, 0, 1.5);
+
+        const rawWindDelta = westToEastPush * windSpeedFactor * (tideType === "PM" ? 9 : -6);
+        const pressureAnomaly = 1013 - weather.pressureHpa;
+        const rawPressDelta = clamp((pressureAnomaly / 20) * 4, -6, 6);
+
+        return {
+          windDelta: Math.round(rawWindDelta),
+          pressDelta: Math.round(rawPressDelta)
+        };
+      }
+
+      async function fetchLiveWeatherData() {
+        const weatherPill = document.getElementById("weather-sync-pill");
+        const weatherStatusText = document.getElementById("weather-status-text");
+        const sourceCaptionEl = document.getElementById("meteo-source-caption");
+
+        weatherPill.className = "sync-pill loading";
+        weatherStatusText.textContent = "Météo Open-Meteo...";
+
+        try {
+          const response = await fetchWithTimeout(OPEN_METEO_PELLERIN_URL, 6000);
+          const data = await response.json();
+
+          if (data && data.current && typeof data.current.pressure_msl === "number") {
+            const wKmh = data.current.wind_speed_10m;
+            const wDeg = data.current.wind_direction_10m;
+            const pHpa = data.current.pressure_msl;
+
+            state.liveWeather = {
+              windKmh: wKmh,
+              windKnots: wKmh / 1.852,
+              windDeg: wDeg,
+              windCardinal: degreesToCardinal16(wDeg),
+              pressureHpa: pHpa,
+              isLive: true,
+              sourceLabel: "Open-Meteo en direct • Le Pellerin (47.20°N, -1.75°O)"
+            };
+
+            weatherPill.className = "sync-pill live";
+            weatherStatusText.textContent = `Météo : ${Math.round(pHpa)} hPa • ${state.liveWeather.windCardinal} ${Math.round(wKmh)} km/h`;
+            sourceCaptionEl.textContent = state.liveWeather.sourceLabel;
+            return;
+          }
+          throw new Error("Format Open-Meteo incomplet");
+        } catch (err) {
+          state.liveWeather = {
+            windKmh: 9,
+            windKnots: 9 / 1.852,
+            windDeg: 65,
+            windCardinal: "ENE",
+            pressureHpa: 1035,
+            isLive: false,
+            sourceLabel: "Repli station Infoclimat MF44120002 (1035 hPa, vent faible)"
+          };
+
+          weatherPill.className = "sync-pill fallback";
+          weatherStatusText.textContent = "Météo : 1035 hPa • ENE 9 km/h (repli)";
+          sourceCaptionEl.textContent = state.liveWeather.sourceLabel;
+        }
+      }
+
+      function formatRelativeTimeDiff(diffMinutes) {
+        const absMin = Math.round(Math.abs(diffMinutes));
+        const h = Math.floor(absMin / 60);
+        const m = absMin % 60;
+        const durationStr = h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`;
+        if (Math.abs(diffMinutes) < 2) return "à l'instant";
+        return diffMinutes > 0 ? `dans ${durationStr}` : `il y a ${durationStr}`;
+      }
+
+      function selectEventByIndex(idx, applyFlow = false) {
+        if (idx < 0 || idx >= state.liveEvents.length) return;
+        const ev = state.liveEvents[idx];
+        const derived = deriveNeighborStationTimes(ev.time, ev.type);
+
+        state.selectedEventIndex = idx;
+        state.time = ev.time;
+        state.cordemaisTime = ev.cordTime || derived.cordTime;
+        state.nantesTime = ev.nantTime || derived.nantTime;
+        state.manualStationTimes = false;
+        state.dateLabel = ev.dayShort;
+        state.coeff = ev.coeff;
+
+        if (applyFlow && state.liveFlowDetected) {
+          state.flow = Math.round(state.liveFlowDetected);
+          elFlowRange.value = clamp(state.flow, 100, 4000);
+          elFlowNum.value = state.flow;
+        }
+
+        elTime.value = ev.time;
+        elCordTime.value = state.cordemaisTime;
+        elNantTime.value = state.nantesTime;
+        elDateHint.textContent = `${ev.dayShort} (SHOM)`;
+        elCoeffRange.value = clamp(ev.coeff, 20, 120);
+        elCoeffNum.value = ev.coeff;
+
+        setTideType(ev.type);
+        renderSurroundingTideChips();
+      }
+
+      function renderSurroundingTideChips() {
+        const container = document.getElementById("surrounding-chips");
+        const noteEl = document.getElementById("nearest-context-note");
+        container.innerHTML = "";
+
+        if (!state.liveEvents.length) return;
+
+        const now = new Date();
+        const centerIdx = state.nextEventIndex >= 0 ? state.nextEventIndex : (state.nearestEventIndex >= 0 ? state.nearestEventIndex : 0);
+        const startIdx = Math.max(0, centerIdx - 1);
+        const endIdx = Math.min(state.liveEvents.length - 1, centerIdx + 3);
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const ev = state.liveEvents[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tide-event-chip" + (i === state.selectedEventIndex ? " active" : "");
+
+          const isNext = i === state.nextEventIndex;
+          btn.innerHTML = `
+            <span class="chip-tag">${ev.type}</span>
+            <span>${ev.dayShort.split(" ")[1] || ev.dayShort} • <strong>${ev.time.replace(":", "h")}</strong></span>
+            <span style="opacity:0.8;">(c.${ev.coeff})</span>
+          `;
+          if (isNext) {
+            btn.title = "Prochaine étale à venir";
+          }
+
+          btn.addEventListener("click", () => {
+            selectEventByIndex(i, false);
+          });
+          container.appendChild(btn);
+        }
+
+        const nextEv = state.liveEvents[centerIdx];
+        if (nextEv) {
+          const diffMin = (nextEv.timestamp.getTime() - now.getTime()) / 60000;
+          const prefix = diffMin >= -10 ? "Prochaine étale" : "Étale la plus proche";
+          noteEl.textContent = `${prefix} : ${nextEv.type} à ${nextEv.time.replace(":", "h")} (${formatRelativeTimeDiff(diffMin)})`;
+        }
+      }
+
+      async function synchronizeWithPort() {
+        const syncPill = document.getElementById("sync-pill");
+        const syncText = document.getElementById("sync-status-text");
+        const btnSync = document.getElementById("btn-sync");
+        const clockEl = document.getElementById("consult-clock");
+        const flowLabelEl = document.getElementById("live-flow-label");
+
+        const now = new Date();
+        clockEl.textContent = `${String(now.getHours()).padStart(2, "0")}h${String(now.getMinutes()).padStart(2, "0")}`;
+
+        syncPill.className = "sync-pill loading";
+        syncText.textContent = "Récupération nantes.port.fr...";
+        btnSync.classList.add("spinning");
+
+        const result = await fetchLiveNantesPortData();
+        btnSync.classList.remove("spinning");
+
+        let eventsPool = [];
+        let flowValue = 565.4;
+
+        if (result.success && result.events && result.events.length > 0) {
+          state.isLiveSource = true;
+          eventsPool = result.events;
+          if (result.flow !== null && !isNaN(result.flow)) {
+            flowValue = result.flow;
+          }
+          syncPill.className = "sync-pill live";
+          syncText.textContent = "En direct • nantes.port.fr";
+        } else {
+          state.isLiveSource = false;
+          eventsPool = FALLBACK_SCHEDULE_DEC_2026;
+          if (result.success && result.flow !== null && !isNaN(result.flow)) {
+            flowValue = result.flow;
+          }
+          syncPill.className = "sync-pill fallback";
+          syncText.textContent = "Horaires SHOM intégrés (hors-ligne)";
+        }
+
+        const enriched = eventsPool
+          .map(ev => ({
+            ...ev,
+            timestamp: buildEventTimestamp(ev.dateStr, ev.time)
+          }))
+          .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+
+        let nearestIdx = 0;
+        let smallestAbsDiff = Infinity;
+        enriched.forEach((ev, idx) => {
+          const absDiff = Math.abs(ev.timestamp.getTime() - now.getTime());
+          if (absDiff < smallestAbsDiff) {
+            smallestAbsDiff = absDiff;
+            nearestIdx = idx;
+          }
+        });
+
+        const graceMs = 15 * 60 * 1000;
+        let nextIdx = enriched.findIndex(ev => ev.timestamp.getTime() >= now.getTime() - graceMs);
+        if (nextIdx === -1) {
+          nextIdx = nearestIdx;
+        }
+
+        state.liveEvents = enriched;
+        state.nearestEventIndex = nearestIdx;
+        state.nextEventIndex = nextIdx;
+        state.liveFlowDetected = flowValue;
+
+        flowLabelEl.textContent = `${flowValue.toFixed(1).replace(".", ",")} m³/s`;
+        selectEventByIndex(nextIdx, true);
+      }
+
+      async function synchronizeAllData() {
+        await Promise.all([
+          synchronizeWithPort(),
+          fetchLiveWeatherData()
+        ]);
+        calculateAndRender();
+      }
+
+      /* ------------------------------------------------------------------------
+         5. MISE À JOUR DES BADGES & CALCUL GLOBAL
+         ------------------------------------------------------------------------ */
+      function updateBadges() {
+        const c = state.coeff;
+        if (c < 50) {
+          elCoeffBadge.textContent = "Mortes-eaux";
+          elCoeffBadge.className = "status-pill pill-low";
+        } else if (c <= 80) {
+          elCoeffBadge.textContent = "Marée moyenne";
+          elCoeffBadge.className = "status-pill pill-mid";
+        } else {
+          elCoeffBadge.textContent = "Vives-eaux";
+          elCoeffBadge.className = "status-pill pill-high";
+        }
+
+        const f = state.flow;
+        if (f < 350) {
+          elFlowBadge.textContent = "Étiage (faible)";
+          elFlowBadge.className = "status-pill pill-low";
+        } else if (f <= 1200) {
+          elFlowBadge.textContent = "Débit modéré";
+          elFlowBadge.className = "status-pill pill-mid";
+        } else if (f <= 2200) {
+          elFlowBadge.textContent = "Hautes eaux";
+          elFlowBadge.className = "status-pill pill-high";
+        } else {
+          elFlowBadge.textContent = "Forte crue";
+          elFlowBadge.className = "status-pill pill-flood";
+        }
+      }
+
+      function computeStationReversal(stationKey, tideType, timeStr, coeff, flow, meteoOffset) {
+        const cordVal = bilinearInterpolate(TABLE_5.cordemais[tideType], coeff, flow);
+        const nantVal = bilinearInterpolate(TABLE_5.nantes[tideType], coeff, flow);
+
+        let rawDelta = null;
+        if (stationKey === "cordemais") {
+          rawDelta = cordVal;
+        } else if (stationKey === "nantes") {
+          rawDelta = nantVal;
+        } else {
+          if (cordVal !== null && nantVal !== null && (tideType !== "PM" || flow <= 2350)) {
+            rawDelta = (cordVal + nantVal) / 2;
+          }
+        }
+
+        if (rawDelta === null) {
+          return { floodBlocked: true, delta: null, renverseStr: "Jusant continu" };
+        }
+        const totalDelta = Math.round(rawDelta + meteoOffset);
+        const renverseMins = parseTimeToMinutes(timeStr) + totalDelta;
+        return {
+          floodBlocked: false,
+          delta: totalDelta,
+          renverseStr: formatMinutesToFrenchTime(renverseMins)
+        };
+      }
+
+      function renderCompactWidget(meteoOffset) {
+        if (!isWidgetMode) return;
+
+        const now = new Date();
+        const dateFormatted = now.toLocaleDateString("fr-FR", {
+          weekday: "short",
+          day: "numeric",
+          month: "short"
+        });
+        document.getElementById("w-today-date").textContent = dateFormatted;
+        document.getElementById("w-flow-info").textContent =
+          `Loire : ${Math.round(state.flow)} m³/s • Coeff. ${state.coeff}`;
+
+        const idx1 = state.nextEventIndex >= 0 ? state.nextEventIndex : 0;
+        const ev1 = state.liveEvents[idx1];
+        if (!ev1) return;
+
+        const derived1 = deriveNeighborStationTimes(ev1.time, ev1.type);
+        const pell1 = computeStationReversal("pellerin", ev1.type, ev1.time, ev1.coeff, state.flow, meteoOffset);
+        const cord1 = computeStationReversal("cordemais", ev1.type, ev1.cordTime || derived1.cordTime, ev1.coeff, state.flow, meteoOffset);
+        const nant1 = computeStationReversal("nantes", ev1.type, ev1.nantTime || derived1.nantTime, ev1.coeff, state.flow, meteoOffset);
+
+        const typeFull1 = ev1.type === "PM" ? "Pleine Mer" : "Basse Mer";
+        const diffMin1 = (ev1.timestamp.getTime() - now.getTime()) / 60000;
+        document.getElementById("w-next-eyebrow").textContent = `Prochaine étale (${formatRelativeTimeDiff(diffMin1)})`;
+        document.getElementById("w-next-etale").textContent = `${typeFull1} à ${ev1.time.replace(":", "h")}`;
+        document.getElementById("w-next-sub").textContent =
+          `${ev1.dayShort} • Coeff. ${ev1.coeff} (${ev1.type === "PM" ? "→ Jusant" : "→ Flot"})`;
+
+        const nextBoxEl = document.getElementById("w-next-box");
+        if (pell1.floodBlocked) {
+          nextBoxEl.classList.add("flood");
+          document.getElementById("w-next-renverse").textContent = "Jusant continu";
+          document.getElementById("w-next-delta").textContent = "Forte crue";
+        } else {
+          nextBoxEl.classList.remove("flood");
+          document.getElementById("w-next-renverse").textContent = pell1.renverseStr;
+          document.getElementById("w-next-delta").textContent = `${formatSignedMinutes(pell1.delta)} après ${ev1.type}`;
+        }
+
+        // 2ème étale suivante
+        const ev2 = state.liveEvents[idx1 + 1];
+        if (ev2) {
+          const pell2 = computeStationReversal("pellerin", ev2.type, ev2.time, ev2.coeff, state.flow, meteoOffset);
+          document.getElementById("w-second-etale").textContent =
+            `${ev2.type} ${ev2.time.replace(":", "h")} (${ev2.dayShort.split(" ")[1] || ev2.dayShort})`;
+          document.getElementById("w-second-renverse").textContent =
+            pell2.floodBlocked ? "Jusant continu" : `Renverse ~ ${pell2.renverseStr}`;
+        }
+
+        // Horaires Cordemais et Nantes (Maison Brûlée) pour l'étale la plus proche
+        const cordEtale = (ev1.cordTime || derived1.cordTime).replace(":", "h");
+        const nantEtale = (ev1.nantTime || derived1.nantTime).replace(":", "h");
+        document.getElementById("w-cord-info").textContent =
+          `${cordEtale} (renv. ${cord1.renverseStr})`;
+        document.getElementById("w-nant-info").textContent =
+          `${nantEtale} (renv. ${nant1.renverseStr})`;
+      }
+
+      function calculateAndRender() {
+        updateBadges();
+
+        const { tideType, time, cordemaisTime, nantesTime, coeff, flow, windMode, pressureMode, liveWeather } = state;
+
+        const cordPM = bilinearInterpolate(TABLE_5.cordemais.PM, coeff, flow);
+        const nantPM = bilinearInterpolate(TABLE_5.nantes.PM, coeff, flow);
+        const cordBM = bilinearInterpolate(TABLE_5.cordemais.BM, coeff, flow);
+        const nantBM = bilinearInterpolate(TABLE_5.nantes.BM, coeff, flow);
+
+        const cordSpd = bilinearInterpolate(TABLE_5.cordemais.speed, coeff, flow);
+        const nantSpd = bilinearInterpolate(TABLE_5.nantes.speed, coeff, flow);
+        const pellSpd = (cordSpd + nantSpd) / 2;
+
+        let pellPM = null;
+        if (cordPM !== null && nantPM !== null && flow <= 2350) {
+          pellPM = (cordPM + nantPM) / 2;
+        }
+        const pellBM = (cordBM + nantBM) / 2;
+
+        document.getElementById("tbl-cord-pm").textContent = cordPM !== null ? formatSignedMinutes(cordPM) : "Pas de flot";
+        document.getElementById("tbl-nant-pm").textContent = nantPM !== null ? formatSignedMinutes(nantPM) : "Pas de flot";
+        document.getElementById("tbl-pell-pm").textContent = pellPM !== null ? formatSignedMinutes(pellPM) : "Pas de renverse (crue)";
+
+        document.getElementById("tbl-cord-bm").textContent = formatSignedMinutes(cordBM);
+        document.getElementById("tbl-nant-bm").textContent = formatSignedMinutes(nantBM);
+        document.getElementById("tbl-pell-bm").textContent = formatSignedMinutes(pellBM);
+
+        document.getElementById("tbl-cord-spd").textContent = `${cordSpd.toFixed(1).replace(".", ",")} nds`;
+        document.getElementById("tbl-nant-spd").textContent = `${nantSpd.toFixed(1).replace(".", ",")} nds`;
+        document.getElementById("tbl-pell-spd").textContent = `${pellSpd.toFixed(1).replace(".", ",")} nds`;
+
+        const autoOffsets = computeAutoWeatherOffsets(tideType, liveWeather);
+        const appliedWindOffset = windMode === "auto"
+          ? autoOffsets.windDelta
+          : (tideType === "PM" ? Number(windMode) : -Math.round(Number(windMode) * 0.6));
+        const appliedPressOffset = pressureMode === "auto"
+          ? autoOffsets.pressDelta
+          : Number(pressureMode);
+        const meteoOffset = appliedWindOffset + appliedPressOffset;
+
+        renderCompactWidget(meteoOffset);
+
+        const wKmhStr = Math.round(liveWeather.windKmh);
+        const wKtsStr = liveWeather.windKnots.toFixed(1).replace(".", ",");
+        const pHpaStr = Math.round(liveWeather.pressureHpa);
+        document.getElementById("meteo-wind-display").textContent =
+          `Vent : ${liveWeather.windCardinal} (${Math.round(liveWeather.windDeg)}°) ${wKmhStr} km/h (${wKtsStr} nds)`;
+        document.getElementById("meteo-press-display").textContent =
+          `Pression : ${pHpaStr} hPa`;
+        document.getElementById("meteo-offset-display").textContent =
+          `Correction météo : ${formatSignedMinutes(meteoOffset)}`;
+
+        const baseMinutes = parseTimeToMinutes(time);
+
+        const heroEl = document.getElementById("result-hero");
+        const eyebrowEl = document.getElementById("result-eyebrow");
+        const timeEl = document.getElementById("result-time");
+        const windowEl = document.getElementById("result-window");
+        const timelineCard = document.getElementById("timeline-card");
+
+        const kmh = (pellSpd * 1.852).toFixed(1).replace(".", ",");
+        document.getElementById("metric-speed").textContent = `${pellSpd.toFixed(1).replace(".", ",")} nds`;
+        document.getElementById("metric-speed-sub").textContent = `~ ${kmh} km/h en pointe`;
+
+        renderMultiStationComparison({
+          tideType,
+          pellerinTime: time,
+          cordemaisTime,
+          nantesTime,
+          cordDeltaRaw: tideType === "PM" ? cordPM : cordBM,
+          pellDeltaRaw: tideType === "PM" ? pellPM : pellBM,
+          nantDeltaRaw: tideType === "PM" ? nantPM : nantBM,
+          cordSpd,
+          pellSpd,
+          nantSpd,
+          meteoOffset
+        });
+
+        if (tideType === "PM" && pellPM === null) {
+          heroEl.classList.add("flood-warning");
+          eyebrowEl.textContent = "Alerte forte crue — Pas de renverse de flot";
+          timeEl.textContent = "Courant descendant continu";
+          windowEl.textContent = "Le débit fluvial (> 2350 m³/s) empêche le courant de remonter";
+
+          document.getElementById("metric-delta").textContent = "Aucune";
+          document.getElementById("metric-delta-sub").textContent = "Ralentissement vers " + formatMinutesToFrenchTime(baseMinutes);
+          document.getElementById("metric-direction").textContent = "Jusant permanent";
+          document.getElementById("metric-direction-sub").textContent = "Malgré la hausse du niveau";
+
+          timelineCard.style.opacity = "0.45";
+          return;
+        }
+
+        heroEl.classList.remove("flood-warning");
+        timelineCard.style.opacity = "1";
+
+        const rawDelta = tideType === "PM" ? pellPM : pellBM;
+        const totalDelta = Math.round(rawDelta + meteoOffset);
+        const renverseMinutes = baseMinutes + totalDelta;
+
+        const formattedRenverse = formatMinutesToFrenchTime(renverseMinutes);
+        const slackStart = formatMinutesToFrenchTime(renverseMinutes - 5);
+        const slackEnd = formatMinutesToFrenchTime(renverseMinutes + 5);
+
+        eyebrowEl.textContent = tideType === "PM"
+          ? "Renverse de flot (début du descendant)"
+          : "Renverse de jusant (début du montant)";
+        timeEl.textContent = formattedRenverse;
+        windowEl.textContent = `Étale de courant nul : ${slackStart} — ${slackEnd}`;
+
+        document.getElementById("metric-delta").textContent = formatSignedMinutes(totalDelta);
+        document.getElementById("metric-delta-sub").textContent =
+          (totalDelta >= 0 ? "Après " : "Avant ") + (tideType === "PM" ? "la Pleine Mer" : "la Basse Mer");
+
+        if (tideType === "PM") {
+          document.getElementById("metric-direction").textContent = "Jusant";
+          document.getElementById("metric-direction-sub").textContent = "Courant descendant (vers la mer)";
+          document.getElementById("flow-transition-badge").textContent = "Flot (montant) → Jusant (descendant)";
+          document.getElementById("legend-before").textContent = "← Courant montant (Flot)";
+          document.getElementById("legend-after").textContent = "Courant descendant (Jusant) →";
+        } else {
+          document.getElementById("metric-direction").textContent = "Flot";
+          document.getElementById("metric-direction-sub").textContent = "Courant montant (vers Nantes)";
+          document.getElementById("flow-transition-badge").textContent = "Jusant (descendant) → Flot (montant)";
+          document.getElementById("legend-before").textContent = "← Courant descendant (Jusant)";
+          document.getElementById("legend-after").textContent = "Courant montant (Flot) →";
+        }
+
+        const scaleMin = -45;
+        const scaleSpan = 170;
+        const tidePct = ((0 - scaleMin) / scaleSpan) * 100;
+        const renversePct = clamp(((totalDelta - scaleMin) / scaleSpan) * 100, 12, 88);
+        const slackWidthPct = (10 / scaleSpan) * 100;
+
+        document.getElementById("pin-tide").style.left = `${tidePct}%`;
+        document.getElementById("pin-tide-label").textContent = `${tideType} ${formatMinutesToFrenchTime(baseMinutes)}`;
+
+        document.getElementById("pin-renverse").style.left = `${renversePct}%`;
+        document.getElementById("pin-renverse-label").textContent = `Renverse ~${formattedRenverse}`;
+
+        const slackEl = document.getElementById("timeline-slack");
+        slackEl.style.left = `${renversePct - slackWidthPct / 2}%`;
+        slackEl.style.width = `${slackWidthPct}%`;
+
+        const barEl = document.getElementById("timeline-bar");
+        if (tideType === "PM") {
+          barEl.style.background = `linear-gradient(90deg, #1d6f8a 0%, #64b5c9 ${renversePct - 4}%, #94a3b8 ${renversePct}%, #2a9d8f ${renversePct + 4}%, #176b60 100%)`;
+        } else {
+          barEl.style.background = `linear-gradient(90deg, #176b60 0%, #2a9d8f ${renversePct - 4}%, #94a3b8 ${renversePct}%, #64b5c9 ${renversePct + 4}%, #1d6f8a 100%)`;
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         5B. RENDU COMPARATIF MULTI-ESCALES (CORDEMAIS -> LE PELLERIN -> NANTES)
+         ------------------------------------------------------------------------ */
+      function renderMultiStationComparison(params) {
+        const {
+          tideType,
+          pellerinTime,
+          cordemaisTime,
+          nantesTime,
+          cordDeltaRaw,
+          pellDeltaRaw,
+          nantDeltaRaw,
+          cordSpd,
+          pellSpd,
+          nantSpd,
+          meteoOffset
+        } = params;
+
+        const tideLabel = tideType === "PM" ? "Pleine Mer (SHOM)" : "Basse Mer (SHOM)";
+        document.getElementById("cord-tide-type-label").textContent = tideLabel;
+        document.getElementById("pell-tide-type-label").textContent = tideLabel;
+        document.getElementById("nant-tide-type-label").textContent = tideLabel;
+
+        document.getElementById("pell-tide-time-display").textContent = formatMinutesToFrenchTime(parseTimeToMinutes(pellerinTime));
+
+        const propNote = tideType === "PM"
+          ? "Onde de Pleine Mer : Cordemais → +20 min → Le Pellerin → +26 min → Nantes"
+          : "Onde de Basse Mer : Cordemais → +37 min → Le Pellerin → +46 min → Nantes";
+        document.getElementById("estuary-propagation-note").textContent = propNote;
+
+        const updateSingleStationCard = (prefix, baseTimeStr, deltaRaw, speedKts) => {
+          const cardEl = document.getElementById(`card-${prefix === "cord" ? "cordemais" : prefix === "pell" ? "pellerin" : "nantes"}`);
+          const timeOutEl = document.getElementById(`${prefix}-renverse-time`);
+          const slackOutEl = document.getElementById(`${prefix}-slack-window`);
+          const deltaOutEl = document.getElementById(`${prefix}-delta`);
+          const speedOutEl = document.getElementById(`${prefix}-speed`);
+
+          const speedKmh = (speedKts * 1.852).toFixed(1).replace(".", ",");
+          speedOutEl.textContent = `${speedKts.toFixed(1).replace(".", ",")} nds (${speedKmh} km/h)`;
+
+          if (deltaRaw === null) {
+            cardEl.classList.add("flood-card");
+            timeOutEl.textContent = "Jusant continu";
+            slackOutEl.textContent = "Pas de renverse de flot (crue)";
+            deltaOutEl.textContent = "Aucune";
+            return;
+          }
+
+          cardEl.classList.remove("flood-card");
+          const baseMins = parseTimeToMinutes(baseTimeStr);
+          const totalDelta = Math.round(deltaRaw + meteoOffset);
+          const renverseMins = baseMins + totalDelta;
+
+          timeOutEl.textContent = formatMinutesToFrenchTime(renverseMins);
+          slackOutEl.textContent = `Étale : ${formatMinutesToFrenchTime(renverseMins - 5)} — ${formatMinutesToFrenchTime(renverseMins + 5)}`;
+          deltaOutEl.textContent = formatSignedMinutes(totalDelta);
+        };
+
+        updateSingleStationCard("cord", cordemaisTime, cordDeltaRaw, cordSpd);
+        updateSingleStationCard("pell", pellerinTime, pellDeltaRaw, pellSpd);
+        updateSingleStationCard("nant", nantesTime, nantDeltaRaw, nantSpd);
+      }
+
+      /* ------------------------------------------------------------------------
+         6. ÉCOUTEURS D'ÉVÉNEMENTS
+         ------------------------------------------------------------------------ */
+      function setTideType(type) {
+        state.tideType = type;
+        elBtnPm.classList.toggle("active", type === "PM");
+        elBtnBm.classList.toggle("active", type === "BM");
+        if (!state.manualStationTimes && state.selectedEventIndex === -1) {
+          const derived = deriveNeighborStationTimes(state.time, type);
+          state.cordemaisTime = derived.cordTime;
+          state.nantesTime = derived.nantTime;
+          elCordTime.value = state.cordemaisTime;
+          elNantTime.value = state.nantesTime;
+        }
+        calculateAndRender();
+      }
+
+      elBtnPm.addEventListener("click", () => setTideType("PM"));
+      elBtnBm.addEventListener("click", () => setTideType("BM"));
+
+      elTime.addEventListener("input", (e) => {
+        if (e.target.value) {
+          state.time = e.target.value;
+          state.selectedEventIndex = -1;
+          if (!state.manualStationTimes) {
+            const derived = deriveNeighborStationTimes(state.time, state.tideType);
+            state.cordemaisTime = derived.cordTime;
+            state.nantesTime = derived.nantTime;
+            elCordTime.value = state.cordemaisTime;
+            elNantTime.value = state.nantesTime;
+          }
+          elDateHint.textContent = "Saisie manuelle";
+          renderSurroundingTideChips();
+          calculateAndRender();
+        }
+      });
+
+      elCordTime.addEventListener("input", (e) => {
+        if (e.target.value) {
+          state.cordemaisTime = e.target.value;
+          state.manualStationTimes = true;
+          calculateAndRender();
+        }
+      });
+
+      elNantTime.addEventListener("input", (e) => {
+        if (e.target.value) {
+          state.nantesTime = e.target.value;
+          state.manualStationTimes = true;
+          calculateAndRender();
+        }
+      });
+
+      elCoeffRange.addEventListener("input", (e) => {
+        state.coeff = Number(e.target.value);
+        elCoeffNum.value = state.coeff;
+        calculateAndRender();
+      });
+
+      elCoeffNum.addEventListener("input", (e) => {
+        const val = clamp(Number(e.target.value) || 20, 20, 120);
+        state.coeff = val;
+        elCoeffRange.value = val;
+        calculateAndRender();
+      });
+
+      elFlowRange.addEventListener("input", (e) => {
+        state.flow = Number(e.target.value);
+        elFlowNum.value = state.flow;
+        calculateAndRender();
+      });
+
+      elFlowNum.addEventListener("input", (e) => {
+        const val = clamp(Number(e.target.value) || 100, 100, 4000);
+        state.flow = val;
+        elFlowRange.value = val;
+        calculateAndRender();
+      });
+
+      document.getElementById("meteo-toggle").addEventListener("click", () => {
+        const controls = document.getElementById("meteo-controls");
+        const arrow = document.getElementById("meteo-arrow");
+        const isOpen = controls.classList.toggle("open");
+        arrow.textContent = isOpen ? "−" : "+";
+      });
+
+      elWind.addEventListener("change", (e) => {
+        state.windMode = e.target.value;
+        calculateAndRender();
+      });
+
+      elPressure.addEventListener("change", (e) => {
+        state.pressureMode = e.target.value;
+        calculateAndRender();
+      });
+
+      document.getElementById("btn-meteo-auto").addEventListener("click", () => {
+        state.windMode = "auto";
+        state.pressureMode = "auto";
+        elWind.value = "auto";
+        elPressure.value = "auto";
+        calculateAndRender();
+      });
+
+      document.getElementById("btn-restore-nearest").addEventListener("click", () => {
+        if (state.nextEventIndex >= 0) {
+          selectEventByIndex(state.nextEventIndex, true);
+        } else if (state.nearestEventIndex >= 0) {
+          selectEventByIndex(state.nearestEventIndex, true);
+        } else {
+          synchronizeAllData();
+        }
+      });
+
+      document.getElementById("btn-sync").addEventListener("click", () => {
+        synchronizeAllData();
+      });
+
+      document.querySelectorAll(".preset-chip[data-time]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.time = chip.dataset.time;
+          state.coeff = Number(chip.dataset.coeff);
+          state.flow = Number(chip.dataset.flow);
+          state.selectedEventIndex = -1;
+          state.manualStationTimes = false;
+
+          const derived = deriveNeighborStationTimes(state.time, chip.dataset.tide);
+          state.cordemaisTime = derived.cordTime;
+          state.nantesTime = derived.nantTime;
+
+          setTideType(chip.dataset.tide);
+
+          elTime.value = state.time;
+          elCordTime.value = state.cordemaisTime;
+          elNantTime.value = state.nantesTime;
+          elDateHint.textContent = "Simulation";
+          elCoeffRange.value = state.coeff;
+          elCoeffNum.value = state.coeff;
+          elFlowRange.value = state.flow;
+          elFlowNum.value = state.flow;
+          renderSurroundingTideChips();
+          calculateAndRender();
+        });
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", () => {
+        const timeText = document.getElementById("result-time").textContent;
+        const windowText = document.getElementById("result-window").textContent;
+        const deltaText = document.getElementById("metric-delta").textContent;
+        const cordRenverse = document.getElementById("cord-renverse-time").textContent;
+        const nantRenverse = document.getElementById("nant-renverse-time").textContent;
+        const tideFormatted = state.time.replace(":", "h");
+        const w = state.liveWeather;
+
+        const summary = `Renverses en Loire (${state.tideType}, coeff. ${state.coeff}, débit ${state.flow} m³/s, météo ${w.windCardinal} ${Math.round(w.windKmh)} km/h / ${Math.round(w.pressureHpa)} hPa) — Cordemais : ~${cordRenverse} | Le Pellerin : ${timeText} (${windowText}, ${deltaText} après ${tideFormatted}) | Nantes Usine Brûlée : ~${nantRenverse}.`;
+
+        const textArea = document.createElement("textarea");
+        textArea.value = summary;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand("copy");
+          const toast = document.getElementById("toast");
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 2600);
+        } catch (err) {
+          // Silencieux en cas de restriction
+        }
+        document.body.removeChild(textArea);
+      });
+
+      // Synchronisation automatique dès l'ouverture de la page (marées + météo)
+      synchronizeAllData();
+    })();
+  </script>
+</body>
+</html>
+```
+
+---
+
+### Code à coller sur votre site d'aviron
+
+Une fois que vous avez hébergé `renverse-pellerin.html` (par exemple sur GitHub Pages, Netlify, ou l'hébergement de votre club), insérez simplement ce bloc HTML à l'endroit souhaité sur votre site :
+
+```html
+<iframe
+  src="https://VOTRE-DOMAINE/renverse-pellerin.html?widget=1&detail=https://sites.google.com/view/VOTRE-GOOGLE-SITE"
+  title="Marées et renverse de courant au Pellerin"
+  style="width: 100%; max-width: 440px; height: 265px; border: none; border-radius: 16px; overflow: hidden;"
+  loading="lazy">
+</iframe>
+```
+
+* Remplacez `https://VOTRE-DOMAINE/renverse-pellerin.html` par l'adresse où est hébergé le fichier.
+* Remplacez `https://sites.google.com/view/VOTRE-GOOGLE-SITE` par l'URL de votre Google Site détaillé (si vous omettez `&detail=...`, le lien ouvrira directement la version complète de `renverse-pellerin.html`).
+```
