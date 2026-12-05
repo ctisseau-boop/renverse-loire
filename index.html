@@ -1547,6 +1547,11 @@
           <span>Cordemais : <strong id="w-cord-info">--</strong></span>
           <span>Nantes (Maison Brûlée) : <strong id="w-nant-info">--</strong></span>
         </div>
+
+        <!-- Vitesse max estimée du courant (utile aviron) -->
+        <div class="widget-neighbors" style="padding-top: 0.45rem;">
+          <span>Courant max est. (Pellerin) : <strong id="w-speed-info">-- nds (-- km/h)</strong></span>
+        </div>
       </div>
 
       <div class="widget-footer">
@@ -2910,6 +2915,15 @@
           `${cordEtale} (renv. ${cord1.renverseStr})`;
         document.getElementById("w-nant-info").textContent =
           `${nantEtale} (renv. ${nant1.renverseStr})`;
+
+        // Vitesse maximale estimée du courant au Pellerin (en nœuds et km/h)
+        const cordSpd1 = bilinearInterpolate(TABLE_5.cordemais.speed, ev1.coeff, state.flow);
+        const nantSpd1 = bilinearInterpolate(TABLE_5.nantes.speed, ev1.coeff, state.flow);
+        const pellSpd1 = (cordSpd1 + nantSpd1) / 2;
+        const pellKmh1 = (pellSpd1 * 1.852).toFixed(1).replace(".", ",");
+        const nextFlowDir = ev1.type === "PM" ? "jusant" : "flot";
+        document.getElementById("w-speed-info").textContent =
+          `${pellSpd1.toFixed(1).replace(".", ",")} nds (${pellKmh1} km/h en ${nextFlowDir})`;
       }
 
       function calculateAndRender() {
