@@ -1525,9 +1525,9 @@
         <!-- Prochaine étale + Renverse au Pellerin -->
         <div class="widget-next-box" id="w-next-box">
           <div class="widget-etale-col">
-            <span class="widget-eyebrow" id="w-next-eyebrow">Prochaine étale au Pellerin</span>
-            <span class="widget-etale-main" id="w-next-etale">--</span>
-            <span class="widget-etale-sub" id="w-next-sub">Chargement...</span>
+            <span class="widget-eyebrow" id="w-next-eyebrow">Synchronisation...</span>
+            <span class="widget-etale-main" id="w-next-etale">--h--</span>
+            <span class="widget-etale-sub" id="w-next-sub">Chargement en cours...</span>
           </div>
           <div class="widget-renverse-col">
             <div class="widget-renverse-label">Renverse Pellerin</div>
@@ -1542,15 +1542,15 @@
           <span style="font-size:0.75rem; color:var(--text-muted);" id="w-second-renverse">Renverse ~ --h--</span>
         </div>
 
-        <!-- Horaires Cordemais et Nantes en plus petit -->
+        <!-- Vitesse max estimée du courant (utile aviron) -->
         <div class="widget-neighbors">
-          <span>Cordemais : <strong id="w-cord-info">--</strong></span>
-          <span>Nantes (Maison Brûlée) : <strong id="w-nant-info">--</strong></span>
+          <span>Courant max est. (Pellerin) : <strong id="w-speed-info">-- nds (-- km/h)</strong></span>
         </div>
 
-        <!-- Vitesse max estimée du courant (utile aviron) -->
+        <!-- Horaires Cordemais et Nantes en plus petit -->
         <div class="widget-neighbors" style="padding-top: 0.45rem;">
-          <span>Courant max est. (Pellerin) : <strong id="w-speed-info">-- nds (-- km/h)</strong></span>
+          <span>Cordemais : <strong id="w-cord-info">--</strong></span>
+          <span>Nantes (Maison Brûlée) : <strong id="w-nant-info">--</strong></span>
         </div>
       </div>
 
@@ -1679,7 +1679,7 @@
             <span class="label-hint" id="selected-date-hint">Heure locale (SHOM)</span>
           </label>
           <div class="time-input-wrapper">
-            <input type="time" id="tide-time" value="14:14" required />
+            <input type="time" id="tide-time" value="" required />
             <div class="quick-presets">
               <button type="button" class="preset-chip" id="btn-restore-nearest" title="Aller à la prochaine étale à venir">Prochaine étale</button>
               <button type="button" class="preset-chip" data-time="11:07" data-coeff="44" data-flow="565" data-tide="PM" title="Exemple mortes-eaux">Simul. Mortes-eaux (44)</button>
@@ -1692,14 +1692,14 @@
         <div class="form-group">
           <div class="slider-header">
             <label class="field-label" for="coeff-range" style="margin-bottom: 0;">
-              <span>Coefficient de marée <span id="coeff-badge" class="status-pill pill-mid">Moyenne</span></span>
+              <span>Coefficient de marée <span id="coeff-badge" class="status-pill pill-low">--</span></span>
             </label>
             <div class="value-badge">
-              <input type="number" id="coeff-num" min="20" max="120" value="62" aria-label="Coefficient numérique" />
+              <input type="number" id="coeff-num" min="20" max="120" value="" placeholder="--" aria-label="Coefficient numérique" />
               <span class="unit">coeff.</span>
             </div>
           </div>
-          <input type="range" id="coeff-range" min="20" max="120" value="62" />
+          <input type="range" id="coeff-range" min="20" max="120" value="70" style="opacity: 0.45;" />
           <div class="scale-ticks">
             <span>20 (Mortes-eaux)</span>
             <span>45</span>
@@ -1713,14 +1713,14 @@
         <div class="form-group">
           <div class="slider-header">
             <label class="field-label" for="flow-range" style="margin-bottom: 0;">
-              <span>Débit de la Loire <span id="flow-badge" class="status-pill pill-mid">Débit modéré</span></span>
+              <span>Débit de la Loire <span id="flow-badge" class="status-pill pill-low">--</span></span>
             </label>
             <div class="value-badge">
-              <input type="number" id="flow-num" min="100" max="4000" step="10" value="565" aria-label="Débit en m3/s" />
+              <input type="number" id="flow-num" min="100" max="4000" step="10" value="" placeholder="--" aria-label="Débit en m3/s" />
               <span class="unit">m³/s</span>
             </div>
           </div>
-          <input type="range" id="flow-range" min="100" max="4000" step="5" value="565" />
+          <input type="range" id="flow-range" min="100" max="4000" step="5" value="1000" style="opacity: 0.45;" />
           <div class="scale-ticks">
             <span>200 (Étiage)</span>
             <span>1000 (Moyen)</span>
@@ -1782,59 +1782,59 @@
 
         <!-- Bloc principal résultat -->
         <div class="result-hero" id="result-hero">
-          <div class="result-eyebrow" id="result-eyebrow">Heure estimée de renverse au Pellerin</div>
-          <div class="result-main-time" id="result-time">14h40</div>
-          <div class="result-window" id="result-window">Étale de courant nul : 14h35 — 14h45</div>
+          <div class="result-eyebrow" id="result-eyebrow">Synchronisation des marées en cours...</div>
+          <div class="result-main-time" id="result-time">--h--</div>
+          <div class="result-window" id="result-window">Étale de courant nul : --h-- — --h--</div>
         </div>
 
         <!-- 3 métriques clés -->
         <div class="metrics-grid">
           <div class="metric-box">
             <div class="metric-label">Décalage (Δt)</div>
-            <div class="metric-value" id="metric-delta">+26 min</div>
-            <div class="metric-sub" id="metric-delta-sub">Après la Pleine Mer</div>
+            <div class="metric-value" id="metric-delta">-- min</div>
+            <div class="metric-sub" id="metric-delta-sub">En attente de synchro</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Nouveau courant</div>
-            <div class="metric-value" id="metric-direction">Jusant</div>
-            <div class="metric-sub" id="metric-direction-sub">Courant descendant</div>
+            <div class="metric-value" id="metric-direction">--</div>
+            <div class="metric-sub" id="metric-direction-sub">--</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Vitesse max est.</div>
-            <div class="metric-value" id="metric-speed">2,1 nds</div>
-            <div class="metric-sub" id="metric-speed-sub">~ 3,9 km/h en pointe</div>
+            <div class="metric-value" id="metric-speed">-- nds</div>
+            <div class="metric-sub" id="metric-speed-sub">-- km/h en pointe</div>
           </div>
         </div>
 
         <!-- Frise chronologique visuelle -->
-        <div class="timeline-card" id="timeline-card">
+        <div class="timeline-card" id="timeline-card" style="opacity: 0.45;">
           <div class="timeline-title">
             <span>Chronologie de l'inversion</span>
-            <span class="flow-direction-badge" id="flow-transition-badge">Flot (montant) → Jusant (descendant)</span>
+            <span class="flow-direction-badge" id="flow-transition-badge">En attente...</span>
           </div>
 
           <div class="timeline-track-wrapper">
             <div class="timeline-bar" id="timeline-bar">
               <!-- Zone d'étale (± 5 min) -->
-              <div class="timeline-slack-zone" id="timeline-slack" style="left: 55%; width: 16%;"></div>
+              <div class="timeline-slack-zone" id="timeline-slack" style="left: 42%; width: 16%;"></div>
 
               <!-- Repère Heure Marée -->
               <div class="timeline-pin" id="pin-tide" style="left: 25%;">
-                <span class="pin-label-top" id="pin-tide-label">PM 14h14</span>
+                <span class="pin-label-top" id="pin-tide-label">--h--</span>
                 <div class="pin-dot"></div>
               </div>
 
               <!-- Repère Renverse -->
-              <div class="timeline-pin" id="pin-renverse" style="left: 63%;">
+              <div class="timeline-pin" id="pin-renverse" style="left: 50%;">
                 <div class="pin-dot renverse"></div>
-                <span class="pin-label-bottom" id="pin-renverse-label">Renverse ~14h40</span>
+                <span class="pin-label-bottom" id="pin-renverse-label">Renverse --h--</span>
               </div>
             </div>
           </div>
 
           <div class="timeline-legend">
-            <span id="legend-before">← Courant montant (Flot)</span>
-            <span id="legend-after">Courant descendant (Jusant) →</span>
+            <span id="legend-before">← Courant précédent</span>
+            <span id="legend-after">Nouveau courant →</span>
           </div>
         </div>
 
@@ -1891,26 +1891,26 @@
           </div>
 
           <div class="station-tide-row">
-            <span class="station-tide-label" id="cord-tide-type-label">Pleine Mer (SHOM)</span>
+            <span class="station-tide-label" id="cord-tide-type-label">Étale (SHOM)</span>
             <div class="station-tide-input-wrap">
-              <input type="time" id="cord-tide-time" value="13:54" aria-label="Heure de marée à Cordemais" />
+              <input type="time" id="cord-tide-time" value="" aria-label="Heure de marée à Cordemais" />
             </div>
           </div>
 
           <div class="station-renverse-box">
             <div class="station-renverse-eyebrow">Renverse estimée</div>
-            <div class="station-renverse-time" id="cord-renverse-time">14h35</div>
-            <div class="station-slack" id="cord-slack-window">Étale : 14h30 — 14h40</div>
+            <div class="station-renverse-time" id="cord-renverse-time">--h--</div>
+            <div class="station-slack" id="cord-slack-window">Étale : --h-- — --h--</div>
           </div>
 
           <div class="station-footer-metrics">
             <div class="station-mini-metric">
               <span>Décalage (Δt)</span>
-              <strong id="cord-delta">+41 min</strong>
+              <strong id="cord-delta">-- min</strong>
             </div>
             <div class="station-mini-metric">
               <span>Vitesse max est.</span>
-              <strong id="cord-speed">2,3 nds (4,3 km/h)</strong>
+              <strong id="cord-speed">-- nds (-- km/h)</strong>
             </div>
           </div>
         </article>
@@ -1927,24 +1927,24 @@
           </div>
 
           <div class="station-tide-row">
-            <span class="station-tide-label" id="pell-tide-type-label">Pleine Mer (SHOM)</span>
-            <span class="station-tide-readonly" id="pell-tide-time-display">14h14</span>
+            <span class="station-tide-label" id="pell-tide-type-label">Étale (SHOM)</span>
+            <span class="station-tide-readonly" id="pell-tide-time-display">--h--</span>
           </div>
 
           <div class="station-renverse-box">
             <div class="station-renverse-eyebrow">Renverse estimée</div>
-            <div class="station-renverse-time" id="pell-renverse-time">14h40</div>
-            <div class="station-slack" id="pell-slack-window">Étale : 14h35 — 14h45</div>
+            <div class="station-renverse-time" id="pell-renverse-time">--h--</div>
+            <div class="station-slack" id="pell-slack-window">Étale : --h-- — --h--</div>
           </div>
 
           <div class="station-footer-metrics">
             <div class="station-mini-metric">
               <span>Décalage (Δt)</span>
-              <strong id="pell-delta">+26 min</strong>
+              <strong id="pell-delta">-- min</strong>
             </div>
             <div class="station-mini-metric">
               <span>Vitesse max est.</span>
-              <strong id="pell-speed">2,1 nds (3,9 km/h)</strong>
+              <strong id="pell-speed">-- nds (-- km/h)</strong>
             </div>
           </div>
         </article>
@@ -1961,26 +1961,26 @@
           </div>
 
           <div class="station-tide-row">
-            <span class="station-tide-label" id="nant-tide-type-label">Pleine Mer (SHOM)</span>
+            <span class="station-tide-label" id="nant-tide-type-label">Étale (SHOM)</span>
             <div class="station-tide-input-wrap">
-              <input type="time" id="nant-tide-time" value="14:40" aria-label="Heure de marée à Nantes Usine Brûlée" />
+              <input type="time" id="nant-tide-time" value="" aria-label="Heure de marée à Nantes Usine Brûlée" />
             </div>
           </div>
 
           <div class="station-renverse-box">
             <div class="station-renverse-eyebrow">Renverse estimée</div>
-            <div class="station-renverse-time" id="nant-renverse-time">14h51</div>
-            <div class="station-slack" id="nant-slack-window">Étale : 14h46 — 14h56</div>
+            <div class="station-renverse-time" id="nant-renverse-time">--h--</div>
+            <div class="station-slack" id="nant-slack-window">Étale : --h-- — --h--</div>
           </div>
 
           <div class="station-footer-metrics">
             <div class="station-mini-metric">
               <span>Décalage (Δt)</span>
-              <strong id="nant-delta">+11 min</strong>
+              <strong id="nant-delta">-- min</strong>
             </div>
             <div class="station-mini-metric">
               <span>Vitesse max est.</span>
-              <strong id="nant-speed">1,9 nds (3,5 km/h)</strong>
+              <strong id="nant-speed">-- nds (-- km/h)</strong>
             </div>
           </div>
         </article>
@@ -2007,21 +2007,21 @@
           <tbody>
             <tr>
               <td>Cordemais (aval, PK 26)</td>
-              <td id="tbl-cord-pm">+41 min</td>
-              <td id="tbl-cord-bm">+33 min</td>
-              <td id="tbl-cord-spd">2,3 nds</td>
+              <td id="tbl-cord-pm">-- min</td>
+              <td id="tbl-cord-bm">-- min</td>
+              <td id="tbl-cord-spd">-- nds</td>
             </tr>
             <tr class="highlight-row">
               <td>Le Pellerin (interpolé, PK 36)</td>
-              <td id="tbl-pell-pm">+26 min</td>
-              <td id="tbl-pell-bm">+31 min</td>
-              <td id="tbl-pell-spd">2,1 nds</td>
+              <td id="tbl-pell-pm">-- min</td>
+              <td id="tbl-pell-bm">-- min</td>
+              <td id="tbl-pell-spd">-- nds</td>
             </tr>
             <tr>
               <td>Nantes Usine Brûlée (amont, PK 48)</td>
-              <td id="tbl-nant-pm">+11 min</td>
-              <td id="tbl-nant-bm">+29 min</td>
-              <td id="tbl-nant-spd">1,9 nds</td>
+              <td id="tbl-nant-pm">-- min</td>
+              <td id="tbl-nant-bm">-- min</td>
+              <td id="tbl-nant-spd">-- nds</td>
             </tr>
           </tbody>
         </table>
@@ -2185,10 +2185,11 @@
          4. RÉFÉRENCES DOM & ÉTAT DE L'APPLICATION
          ------------------------------------------------------------------------ */
       const state = {
+        isReady: false,
         tideType: "PM",
-        time: "14:14",
-        cordemaisTime: "13:54",
-        nantesTime: "14:40",
+        time: "",
+        cordemaisTime: "",
+        nantesTime: "",
         manualStationTimes: false,
         dateLabel: "",
         coeff: 62,
@@ -2568,7 +2569,7 @@
         return diffMinutes > 0 ? `dans ${durationStr}` : `il y a ${durationStr}`;
       }
 
-      function selectEventByIndex(idx, applyFlow = false) {
+      function selectEventByIndex(idx, applyFlow = false, shouldRender = true) {
         if (idx < 0 || idx >= state.liveEvents.length) return;
         const ev = state.liveEvents[idx];
         const derived = deriveNeighborStationTimes(ev.time, ev.type);
@@ -2584,6 +2585,7 @@
         if (applyFlow && state.liveFlowDetected) {
           state.flow = Math.round(state.liveFlowDetected);
           elFlowRange.value = clamp(state.flow, 100, 4000);
+          elFlowRange.style.opacity = "1";
           elFlowNum.value = state.flow;
         }
 
@@ -2592,9 +2594,10 @@
         elNantTime.value = state.nantesTime;
         elDateHint.textContent = `${ev.dayShort} (SHOM)`;
         elCoeffRange.value = clamp(ev.coeff, 20, 120);
+        elCoeffRange.style.opacity = "1";
         elCoeffNum.value = ev.coeff;
 
-        setTideType(ev.type);
+        setTideType(ev.type, shouldRender);
         renderSurroundingTideChips();
       }
 
@@ -2715,7 +2718,7 @@
         state.liveFlowDetected = flowValue;
 
         flowLabelEl.textContent = `${flowValue.toFixed(1).replace(".", ",")} m³/s`;
-        selectEventByIndex(nextIdx, true);
+        selectEventByIndex(nextIdx, true, false);
       }
 
       /* ------------------------------------------------------------------------
@@ -2792,10 +2795,12 @@
       }
 
       async function synchronizeAllData() {
+        state.isReady = false;
         await Promise.all([
           synchronizeWithPort(),
           fetchLiveWeatherData()
         ]);
+        state.isReady = true;
         calculateAndRender();
       }
 
@@ -2927,6 +2932,7 @@
       }
 
       function calculateAndRender() {
+        if (!state.isReady || !state.time) return;
         updateBadges();
 
         const { tideType, time, cordemaisTime, nantesTime, coeff, flow, windMode, pressureMode, liveWeather } = state;
@@ -3067,16 +3073,9 @@
         document.getElementById("pin-renverse").style.left = `${renversePct}%`;
         document.getElementById("pin-renverse-label").textContent = `Renverse ~${formattedRenverse}`;
 
-        const slackEl = document.getElementById("timeline-slack");
-        slackEl.style.left = `${renversePct - slackWidthPct / 2}%`;
-        slackEl.style.width = `${slackWidthPct}%`;
-
-        const barEl = document.getElementById("timeline-bar");
-        if (tideType === "PM") {
-          barEl.style.background = `linear-gradient(90deg, #1d6f8a 0%, #64b5c9 ${renversePct - 4}%, #94a3b8 ${renversePct}%, #2a9d8f ${renversePct + 4}%, #176b60 100%)`;
-        } else {
-          barEl.style.background = `linear-gradient(90deg, #176b60 0%, #2a9d8f ${renversePct - 4}%, #94a3b8 ${renversePct}%, #64b5c9 ${renversePct + 4}%, #1d6f8a 100%)`;
-        }
+        const slackLeft = clamp(renversePct - slackWidthPct / 2, 5, 85);
+        document.getElementById("timeline-slack").style.left = `${slackLeft}%`;
+        document.getElementById("timeline-slack").style.width = `${slackWidthPct}%`;
       }
 
       /* ------------------------------------------------------------------------
@@ -3145,18 +3144,20 @@
       /* ------------------------------------------------------------------------
          6. ÉCOUTEURS D'ÉVÉNEMENTS
          ------------------------------------------------------------------------ */
-      function setTideType(type) {
+      function setTideType(type, shouldRender = true) {
         state.tideType = type;
         elBtnPm.classList.toggle("active", type === "PM");
         elBtnBm.classList.toggle("active", type === "BM");
-        if (!state.manualStationTimes && state.selectedEventIndex === -1) {
+        if (!state.manualStationTimes && state.selectedEventIndex === -1 && state.time) {
           const derived = deriveNeighborStationTimes(state.time, type);
           state.cordemaisTime = derived.cordTime;
           state.nantesTime = derived.nantTime;
           elCordTime.value = state.cordemaisTime;
           elNantTime.value = state.nantesTime;
         }
-        calculateAndRender();
+        if (shouldRender) {
+          calculateAndRender();
+        }
       }
 
       elBtnPm.addEventListener("click", () => setTideType("PM"));
@@ -3262,6 +3263,7 @@
 
       document.querySelectorAll(".preset-chip[data-time]").forEach((chip) => {
         chip.addEventListener("click", () => {
+          state.isReady = true;
           state.time = chip.dataset.time;
           state.coeff = Number(chip.dataset.coeff);
           state.flow = Number(chip.dataset.flow);
